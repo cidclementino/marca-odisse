@@ -54,9 +54,9 @@ export async function recursos(base = BASE) {
   const texto = (c) => fetch(base + c).then((r) => { if (!r.ok) throw new Error(`marca: ${c} (${r.status})`); return r.text(); });
   const [marca, logotipo, assinatura, mao] = await Promise.all([
     fetch(base + 'odisse.json').then((r) => r.json()),
-    texto('logos/logotipo-odisse.svg'),
-    texto('logos/odisse-assinatura-horizontal.svg'),
-    texto('selos/mao.svg'),
+    texto('logos/odisse-estudio-01.svg'),
+    texto('logos/odisse-estudio-04.svg'),
+    texto('selos/odisse-estudio.svg'),
   ]);
   cache = { marca, logotipo: limparSvg(logotipo), assinatura: limparSvg(assinatura), mao: limparSvg(mao) };
   return cache;

@@ -54,23 +54,38 @@
       "redes": [],
       "selo": {
         "nome": "Mão",
-        "arquivo": "selos/mao.svg",
+        "arquivo": "selos/odisse-estudio.svg",
         "uso": "Assina o Estúdio e todo post único, de qualquer núcleo",
         "uso_en": ""
       },
       "logos": [
         {
+          "id": "estudio-03",
           "nome": "Estúdio completo",
-          "arquivo": "logos/odisse-estudio-completo.svg"
+          "arquivo": "logos/odisse-estudio-03.svg"
         },
         {
+          "id": "estudio-01",
           "nome": "Estúdio 01",
-          "arquivo": "logos/logotipo-odisse.svg",
+          "arquivo": "logos/odisse-estudio-01.svg",
           "mono": true
         },
         {
+          "id": "estudio-02",
           "nome": "Estúdio 02",
           "arquivo": "logos/odisse-estudio-02.svg"
+        },
+        {
+          "id": "estudio-04",
+          "nome": "Assinatura horizontal",
+          "arquivo": "logos/odisse-estudio-04.svg",
+          "mono": true
+        },
+        {
+          "id": "estudio-05",
+          "nome": "Assinatura vertical",
+          "arquivo": "logos/odisse-estudio-05.svg",
+          "mono": true
         }
       ]
     },
@@ -91,12 +106,13 @@
       "redes": [],
       "selo": {
         "nome": "Roda",
-        "arquivo": "selos/roda.svg",
+        "arquivo": "selos/odisse-arquitetos.svg",
         "uso": "Carrosséis de projeto",
         "uso_en": ""
       },
       "logos": [
         {
+          "id": "arquitetos-01",
           "nome": "Arquitetos 01",
           "arquivo": "logos/odisse-arquitetos-01.svg"
         }
@@ -119,12 +135,13 @@
       "redes": [],
       "selo": {
         "nome": "Flor",
-        "arquivo": "selos/flor.svg",
+        "arquivo": "selos/odisse-objetos.svg",
         "uso": "Peças e loja",
         "uso_en": ""
       },
       "logos": [
         {
+          "id": "objetos-01",
           "nome": "Objetos 01",
           "arquivo": "logos/odisse-objetos-01.svg"
         }
@@ -147,16 +164,18 @@
       ],
       "selo": {
         "nome": "Sol",
-        "arquivo": "selos/sol.svg",
+        "arquivo": "selos/odisse-elaia.svg",
         "uso": "Ensaios e podcast",
         "uso_en": ""
       },
       "logos": [
         {
+          "id": "elaia-01",
           "nome": "Elaia 01",
           "arquivo": "logos/odisse-elaia-01.svg"
         },
         {
+          "id": "elaia-02",
           "nome": "Elaia 02",
           "arquivo": "logos/odisse-elaia-02.svg"
         }
