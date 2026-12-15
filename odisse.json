@@ -130,8 +130,8 @@
       "descricao": "Projetos residenciais, comerciais e de reforma pensados a partir da tensão entre território, programa e arquétipo. Rigor técnico e investigação histórica em cada especificidade.",
       "descricao_en": "",
       "esquemas": {
-        "principal": "",
-        "secundario": ""
+        "principal": "branco",
+        "secundario": "azul"
       },
       "sites": [
         "projetos"
@@ -157,8 +157,8 @@
       "descricao": "Mobiliário e peças autorais que traduzem a mesma pesquisa formal da arquitetura em escala de objeto — matéria, gesto e permanência.",
       "descricao_en": "",
       "esquemas": {
-        "principal": "",
-        "secundario": ""
+        "principal": "azul-escuro",
+        "secundario": "azul-e-azul-claro"
       },
       "sites": [
         "objetos"
