@@ -106,6 +106,7 @@
   .peca h3 { margin-bottom: 16px; }
   .quadro { aspect-ratio: 1; border-radius: 8px; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--contorno); }
   .quadro img, .quadro svg { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .quadro[data-esquema] { background: var(--fundo); color: var(--texto); }
   .quadro.mono { padding: 24px; }
   .quadro.selo { padding: 40px; }
   .peca .pe { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
@@ -315,9 +316,9 @@ function tipografia(d) {
   }).join('')}</div>`).join('');
 }
 
-function peca(arquivo, nome, { mono, selo, uso } = {}) {
+function peca(arquivo, nome, { mono, selo, uso, esquema } = {}) {
   const el = document.createElement('div'); el.className = 'peca';
-  el.innerHTML = `<div class="quadro${mono ? ' mono' : ''}${selo ? ' selo' : ''}"${mono ? ` role="img" aria-label="${esc(nome)}"` : ''}>${mono ? '' : `<img src="${esc(arquivo)}" alt="${esc(nome)}" loading="lazy">`}</div>
+  el.innerHTML = `<div class="quadro${mono ? ' mono' : ''}${selo ? ' selo' : ''}"${esquema ? ` data-esquema="${esc(esquema)}"` : ''}${mono ? ` role="img" aria-label="${esc(nome)}"` : ''}>${mono ? '' : `<img src="${esc(arquivo)}" alt="${esc(nome)}" loading="lazy">`}</div>
     <div class="pe" data-estilo="${selo ? 'corpo' : 'apoio'}"><span>${selo ? `<b>${esc(nome)}</b>` : esc(nome)}</span><a href="${esc(arquivo)}" download data-estilo="apoio" aria-label="Baixar ${esc(nome)}">Baixar</a></div>${uso ? `<p data-estilo="apoio">${esc(uso)}</p>` : ''}`;
   if (mono) texto(arquivo).then((svg) => { el.querySelector('.quadro').innerHTML = svg; });
   return el;
@@ -325,13 +326,14 @@ function peca(arquivo, nome, { mono, selo, uso } = {}) {
 
 // o Estúdio ocupa uma fila; os outros núcleos dividem a seguinte, cada um com o nome sobre a primeira peça
 function pecas(d) {
+  const principal = (n) => n.esquemas?.principal || d.esquemas[0].id; // fundo e forma na cor do esquema principal do núcleo
   const filas = [d.nucleos.filter((n) => n.marca_mae), d.nucleos.filter((n) => !n.marca_mae)];
   filas.forEach((fila) => {
     const g = document.createElement('div'); g.className = 'grade';
     const titulo = (t) => `<h3 data-estilo="subtitulo"${t ? '' : ' aria-hidden="true"'}>${t ? esc(t) : '&nbsp;'}</h3>`;
     const curto = (n) => n.nome.replace(/^Odisse /, '');
     fila.forEach((n) => (n.logos || []).forEach((l, i) => {
-      const el = peca(l.arquivo, d.atribuicoes?.find((a) => a.id === l.atribuicao)?.nome || l.nome, { mono: !!l.mono });
+      const el = peca(l.arquivo, d.atribuicoes?.find((a) => a.id === l.atribuicao)?.nome || l.nome, { mono: !!l.mono, esquema: principal(n) });
       if (fila.length > 1) el.insertAdjacentHTML('afterbegin', titulo(i ? '' : curto(n)));
       g.append(el);
     }));
@@ -339,7 +341,7 @@ function pecas(d) {
     if (fila.length === 1) b.innerHTML = titulo(curto(fila[0]));
     b.append(g); $('lista-logos').append(b);
   });
-  d.nucleos.forEach((n) => n.selo && $('lista-selos').append(peca(n.selo.arquivo, n.selo.nome, { mono: true, selo: true, uso: n.nome.replace(/^Odisse /, '') })));
+  d.nucleos.forEach((n) => n.selo && $('lista-selos').append(peca(n.selo.arquivo, n.selo.nome, { mono: true, selo: true, esquema: principal(n), uso: n.nome.replace(/^Odisse /, '') })));
 }
 
 function dados(d) {

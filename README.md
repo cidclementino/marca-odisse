@@ -14,7 +14,7 @@ Publicado em **https://marca.odisse.com.br** (GitHub Pages). A página inicial m
 | `logos/` | Logos dos núcleos, em `nucleos[].logos` do `odisse.json`. **Quem manda é a atribuição:** a lista fixa `atribuicoes` (logo principal, logo com selo, assinatura horizontal, assinatura vertical, avatar, selo) diz quais logos cada núcleo precisa ter, um por atribuição. Para usar um logo, ache a peça pela `atribuicao` e leia o `arquivo`; o endereço não muda quando o desenho é trocado. O `nome` é livre e não serve para achar nada. Nas assinaturas, `data-topo-maiusculas` e `data-altura-maiusculas` dizem onde está a altura das maiúsculas dentro do viewBox. Peça nova nasce em `logos/odisse-<núcleo>-<atribuição>.svg` |
 | `v1/documentos/` | Folhas A4 da marca (Coluna e Ficha), montadas a partir do conteúdo que cada ferramenta manda. Ver "Documentos" abaixo |
 | `selos/` | Um selo de uma cor por núcleo, no slot `selos/odisse-<núcleo>.svg` (Estúdio: Mão, também nos posts únicos; Arquitetos: Roda; Objetos: Flor; Elaia: Sol). O nome do selo também se renomeia no Universo; o arquivo não muda |
-| `favicon/` | Conjunto de favicons |
+| `favicon/` | Conjunto de favicons. O `favicon.svg` é refeito pelo Universo quando o avatar do Estúdio ou a paleta muda; os PNG e o `.ico` saem dele (`.github/workflows/favicon.yml`) |
 
 ## Como usar
 

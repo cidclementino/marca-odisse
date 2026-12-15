@@ -99,7 +99,8 @@
           "id": "estudio-03",
           "atribuicao": "completo",
           "nome": "Estúdio completo",
-          "arquivo": "logos/odisse-estudio-03.svg"
+          "arquivo": "logos/odisse-estudio-03.svg",
+          "mono": true
         },
         {
           "id": "estudio-04",
@@ -119,7 +120,8 @@
           "id": "estudio-02",
           "atribuicao": "avatar",
           "nome": "Estúdio 02",
-          "arquivo": "logos/odisse-estudio-02.svg"
+          "arquivo": "logos/odisse-estudio-02.svg",
+          "mono": true
         }
       ]
     },
@@ -146,7 +148,8 @@
           "id": "arquitetos-01",
           "atribuicao": "avatar",
           "nome": "Arquitetos 01",
-          "arquivo": "logos/odisse-arquitetos-01.svg"
+          "arquivo": "logos/odisse-arquitetos-01.svg",
+          "mono": true
         }
       ]
     },
@@ -173,7 +176,8 @@
           "id": "objetos-01",
           "atribuicao": "avatar",
           "nome": "Objetos 01",
-          "arquivo": "logos/odisse-objetos-01.svg"
+          "arquivo": "logos/odisse-objetos-01.svg",
+          "mono": true
         }
       ]
     },
@@ -200,13 +204,15 @@
           "id": "elaia-01",
           "atribuicao": "principal",
           "nome": "Elaia 01",
-          "arquivo": "logos/odisse-elaia-01.svg"
+          "arquivo": "logos/odisse-elaia-01.svg",
+          "mono": true
         },
         {
           "id": "elaia-02",
           "atribuicao": "avatar",
           "nome": "Elaia 02",
-          "arquivo": "logos/odisse-elaia-02.svg"
+          "arquivo": "logos/odisse-elaia-02.svg",
+          "mono": true
         }
       ]
     }
