@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado": "2026-11-24",
+  "atualizado": "2026-12-15",
   "nome": "Odisse",
   "nome_completo": "Odisse, Estúdio de Arquitetura e Design",
   "nome_completo_en": "Odisse, Architecture & Design Studio",
@@ -45,11 +45,6 @@
       "marca_mae": true,
       "conteudo": "Pessoas, obras e bastidores",
       "conteudo_en": "",
-      "cores": {
-        "fundo": "papel",
-        "painel": "ardosia",
-        "veu": "ardosia"
-      },
       "sites": [],
       "redes": [],
       "selo": {
@@ -95,11 +90,6 @@
       "sigla": "OA",
       "conteudo": "Projetos de arquitetura e interiores",
       "conteudo_en": "",
-      "cores": {
-        "fundo": "papel",
-        "painel": "areia",
-        "veu": "ardosia"
-      },
       "sites": [
         "projetos"
       ],
@@ -124,11 +114,6 @@
       "sigla": "OO",
       "conteudo": "Peças autorais e loja",
       "conteudo_en": "",
-      "cores": {
-        "fundo": "papel",
-        "painel": "grafite",
-        "veu": "grafite"
-      },
       "sites": [
         "objetos"
       ],
@@ -153,11 +138,6 @@
       "sigla": "EL",
       "conteudo": "Ensaios e podcast",
       "conteudo_en": "",
-      "cores": {
-        "fundo": "papel",
-        "painel": "pessego",
-        "veu": "terra"
-      },
       "sites": [],
       "redes": [
         "substack"
@@ -182,91 +162,573 @@
       ]
     }
   ],
-  "papeis": {
-    "fundo": "papel",
-    "tinta": "ardosia",
-    "tinta_sobre_escuro": "branco"
-  },
   "paleta": [
-    {
-      "id": "ardosia",
-      "nome": "Ardósia",
-      "valor": "#3F4B57",
-      "principal": true,
-      "funcao": "Tinta de tudo; painel e véu do Estúdio; véu do Arquitetos",
-      "funcao_en": ""
-    },
-    {
-      "id": "papel",
-      "nome": "Papel",
-      "valor": "#FAFAF7",
-      "principal": true,
-      "funcao": "Fundo de tudo; fundo de todos os núcleos",
-      "funcao_en": ""
-    },
-    {
-      "id": "areia",
-      "nome": "Areia",
-      "valor": "#E3D9C6",
-      "principal": false,
-      "funcao": "Painel do Arquitetos",
-      "funcao_en": ""
-    },
-    {
-      "id": "nevoa",
-      "nome": "Névoa",
-      "valor": "#E6E8EB",
-      "principal": false,
-      "funcao": "Luz do duotone do Estúdio",
-      "funcao_en": ""
-    },
-    {
-      "id": "grafite",
-      "nome": "Grafite",
-      "valor": "#2E3036",
-      "principal": false,
-      "funcao": "Painel e véu do Objetos",
-      "funcao_en": ""
-    },
-    {
-      "id": "pessego",
-      "nome": "Pêssego",
-      "valor": "#F2DDBE",
-      "principal": false,
-      "funcao": "Painel da Elaia",
-      "funcao_en": ""
-    },
-    {
-      "id": "ocre",
-      "nome": "Ocre",
-      "valor": "#BB8248",
-      "principal": false,
-      "funcao": "Meio-tom da Elaia; Matéria Bruta. Só em títulos grandes",
-      "funcao_en": ""
-    },
-    {
-      "id": "ambar",
-      "nome": "Âmbar",
-      "valor": "#ECC28F",
-      "principal": false,
-      "funcao": "Luz do duotone da Elaia",
-      "funcao_en": ""
-    },
-    {
-      "id": "terra",
-      "nome": "Terra",
-      "valor": "#4A3726",
-      "principal": false,
-      "funcao": "Véu da Elaia",
-      "funcao_en": ""
-    },
     {
       "id": "branco",
       "nome": "Branco",
-      "valor": "#FFFFFF",
+      "valor": "#FBF8F1",
       "principal": false,
-      "funcao": "Tinta sobre ardósia, grafite e terra",
-      "funcao_en": ""
+      "paletas": [
+        1
+      ]
+    },
+    {
+      "id": "bege",
+      "nome": "Bege",
+      "valor": "#EBCF9E",
+      "principal": false,
+      "paletas": [
+        1
+      ]
+    },
+    {
+      "id": "amarelo",
+      "nome": "Amarelo",
+      "valor": "#FFC921",
+      "principal": false,
+      "paletas": [
+        1
+      ]
+    },
+    {
+      "id": "laranja",
+      "nome": "Laranja",
+      "valor": "#D57325",
+      "principal": false,
+      "paletas": [
+        1
+      ]
+    },
+    {
+      "id": "marrom",
+      "nome": "Marrom",
+      "valor": "#5A2617",
+      "principal": false,
+      "paletas": [
+        1
+      ]
+    },
+    {
+      "id": "azul-claro",
+      "nome": "Azul-claro",
+      "valor": "#C1CCD7",
+      "principal": false,
+      "paletas": [
+        2
+      ]
+    },
+    {
+      "id": "azul-odisse",
+      "nome": "Azul-odisse",
+      "valor": "#5C6B79",
+      "principal": false,
+      "paletas": [
+        2
+      ]
+    },
+    {
+      "id": "azul",
+      "nome": "Azul",
+      "valor": "#204263",
+      "principal": true,
+      "paletas": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "azul-escuro",
+      "nome": "Azul-escuro",
+      "valor": "#192230",
+      "principal": false,
+      "paletas": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "preto",
+      "nome": "Preto",
+      "valor": "#141414",
+      "principal": false,
+      "paletas": [
+        1
+      ]
+    }
+  ],
+  "esquemas": [
+    {
+      "id": "branco",
+      "nome": "Branco",
+      "fundo": "branco",
+      "texto": "preto",
+      "superficie": "bege",
+      "acento": "laranja",
+      "sobre_acento": "preto",
+      "texto_secundario": {
+        "cor": "azul-odisse",
+        "opacidade": 100
+      },
+      "contorno": {
+        "cor": "preto",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "preto",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "azul",
+      "nome": "Azul",
+      "fundo": "azul",
+      "texto": "branco",
+      "superficie": "azul-escuro",
+      "acento": "amarelo",
+      "sobre_acento": "preto",
+      "texto_secundario": {
+        "cor": "azul-claro",
+        "opacidade": 100
+      },
+      "contorno": {
+        "cor": "branco",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "azul-escuro",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "bege",
+      "nome": "Bege",
+      "fundo": "bege",
+      "texto": "azul-escuro",
+      "superficie": "branco",
+      "acento": "marrom",
+      "sobre_acento": "bege",
+      "texto_secundario": {
+        "cor": "azul",
+        "opacidade": 100
+      },
+      "contorno": {
+        "cor": "azul-escuro",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "marrom",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "laranja",
+      "nome": "Laranja",
+      "fundo": "laranja",
+      "texto": "preto",
+      "superficie": "bege",
+      "acento": "marrom",
+      "sobre_acento": "amarelo",
+      "texto_secundario": {
+        "cor": "azul-escuro",
+        "opacidade": 100
+      },
+      "contorno": {
+        "cor": "preto",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "marrom",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "amarelo",
+      "nome": "Amarelo",
+      "fundo": "amarelo",
+      "texto": "preto",
+      "superficie": "branco",
+      "acento": "azul",
+      "sobre_acento": "branco",
+      "texto_secundario": {
+        "cor": "marrom",
+        "opacidade": 100
+      },
+      "contorno": {
+        "cor": "preto",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "preto",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "marrom",
+      "nome": "Marrom",
+      "fundo": "marrom",
+      "texto": "amarelo",
+      "superficie": "preto",
+      "acento": "laranja",
+      "sobre_acento": "preto",
+      "texto_secundario": {
+        "cor": "bege",
+        "opacidade": 100
+      },
+      "contorno": {
+        "cor": "amarelo",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "marrom",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "azul-e-azul-claro",
+      "nome": "Azul e azul-claro",
+      "fundo": "azul",
+      "texto": "azul-claro",
+      "superficie": "azul-escuro",
+      "acento": "branco",
+      "sobre_acento": "azul",
+      "texto_secundario": {
+        "cor": "azul-claro",
+        "opacidade": 75
+      },
+      "contorno": {
+        "cor": "azul-claro",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "azul",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "azul-escuro",
+      "nome": "Azul-escuro",
+      "fundo": "azul-escuro",
+      "texto": "azul-claro",
+      "superficie": "azul",
+      "acento": "amarelo",
+      "sobre_acento": "preto",
+      "texto_secundario": {
+        "cor": "azul-claro",
+        "opacidade": 75
+      },
+      "contorno": {
+        "cor": "azul-claro",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "azul-escuro",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "azul-claro",
+      "nome": "Azul-claro",
+      "fundo": "azul-claro",
+      "texto": "azul",
+      "superficie": "branco",
+      "acento": "azul-escuro",
+      "sobre_acento": "branco",
+      "texto_secundario": {
+        "cor": "azul",
+        "opacidade": 75
+      },
+      "contorno": {
+        "cor": "azul",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "azul",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "azul-odisse",
+      "nome": "Azul-odisse",
+      "fundo": "azul-odisse",
+      "texto": "branco",
+      "superficie": "azul",
+      "acento": "amarelo",
+      "sobre_acento": "preto",
+      "texto_secundario": {
+        "cor": "branco",
+        "opacidade": 100
+      },
+      "contorno": {
+        "cor": "branco",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "azul-escuro",
+        "opacidade": 75
+      }
+    }
+  ],
+  "tipografia": [
+    {
+      "id": "odisse",
+      "nome": "Odisse",
+      "fontes": [
+        "Coda",
+        "Public Sans"
+      ],
+      "estilos": [
+        {
+          "id": "titulo-pagina",
+          "nome": "Título de página",
+          "uso": "Abre a página. Um só.",
+          "amostra": "Arquitetura e design",
+          "fonte": "Coda",
+          "peso": 800,
+          "corpo": [
+            36,
+            48
+          ],
+          "entrelinha": 110,
+          "espacamento": 0,
+          "caixa_alta": true
+        },
+        {
+          "id": "titulo-secao",
+          "nome": "Título de seção",
+          "uso": "Divide a página em partes ou nomeia um projeto.",
+          "amostra": "Entre memória e potencialidade",
+          "fonte": "Coda",
+          "peso": 800,
+          "corpo": [
+            22,
+            34
+          ],
+          "entrelinha": 115,
+          "espacamento": 0,
+          "caixa_alta": true
+        },
+        {
+          "id": "subtitulo",
+          "nome": "Subtítulo",
+          "uso": "Divide uma seção ou nomeia um bloco.",
+          "amostra": "Residência em João Pessoa",
+          "fonte": "Public Sans",
+          "peso": 700,
+          "corpo": [
+            18,
+            20
+          ],
+          "entrelinha": 130,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "introducao",
+          "nome": "Introdução",
+          "uso": "Apresenta o conteúdo, abaixo do título.",
+          "amostra": "Arquitetura, design, história e os símbolos que moldam o ambiente construído.",
+          "fonte": "Public Sans",
+          "peso": 400,
+          "corpo": [
+            17,
+            20
+          ],
+          "entrelinha": 150,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "corpo",
+          "nome": "Corpo",
+          "uso": "Leitura corrida, valores e links.",
+          "amostra": "Estúdio de arquitetura e design em João Pessoa. Projetos de arquitetura, interiores, objetos autorais e pesquisa editorial.",
+          "fonte": "Public Sans",
+          "peso": 400,
+          "corpo": [
+            16,
+            16
+          ],
+          "entrelinha": 150,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "apoio",
+          "nome": "Apoio",
+          "uso": "Informa: lugar, campos de ficha, legendas e notas.",
+          "amostra": "Planta do pavimento térreo, sem escala.",
+          "fonte": "Public Sans",
+          "peso": 400,
+          "corpo": [
+            14,
+            14
+          ],
+          "entrelinha": 145,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "rotulo",
+          "nome": "Rótulo",
+          "uso": "Orienta: menus, categorias e cabeçalhos.",
+          "amostra": "Odisse / Estúdio / 2026",
+          "fonte": "Public Sans",
+          "peso": 400,
+          "corpo": [
+            14,
+            14
+          ],
+          "entrelinha": 120,
+          "espacamento": 4,
+          "caixa_alta": true
+        },
+        {
+          "id": "botao",
+          "nome": "Botão",
+          "uso": "Ações e chamadas.",
+          "amostra": "Ver projeto",
+          "fonte": "Public Sans",
+          "peso": 700,
+          "corpo": [
+            16,
+            16
+          ],
+          "entrelinha": 120,
+          "espacamento": 0,
+          "caixa_alta": false
+        }
+      ]
+    },
+    {
+      "id": "hyperendoxa",
+      "nome": "Hyperendoxa",
+      "fontes": [
+        "Archivo",
+        "Newsreader",
+        "IBM Plex Mono"
+      ],
+      "estilos": [
+        {
+          "id": "titulo-pagina",
+          "nome": "Título de página",
+          "uso": "Abre cada ensaio e cada página da revista.",
+          "amostra": "O ambiente construído",
+          "fonte": "Archivo",
+          "peso": 900,
+          "corpo": [
+            44,
+            96
+          ],
+          "entrelinha": 92,
+          "espacamento": -3,
+          "caixa_alta": false
+        },
+        {
+          "id": "titulo-secao",
+          "nome": "Título de seção",
+          "uso": "Divide as páginas: edições, podcast, assinatura.",
+          "amostra": "Quatro ensaios, uma vez por mês.",
+          "fonte": "Archivo",
+          "peso": 900,
+          "corpo": [
+            32,
+            44
+          ],
+          "entrelinha": 115,
+          "espacamento": -2,
+          "caixa_alta": false
+        },
+        {
+          "id": "subtitulo",
+          "nome": "Subtítulo",
+          "uso": "Divide o texto dentro do ensaio.",
+          "amostra": "Os símbolos do ambiente",
+          "fonte": "Archivo",
+          "peso": 800,
+          "corpo": [
+            25,
+            32
+          ],
+          "entrelinha": 110,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "introducao",
+          "nome": "Introdução",
+          "uso": "A linha fina: apresenta o ensaio, abaixo do título.",
+          "amostra": "Arquitetura, design, história e os símbolos que moldam o ambiente construído.",
+          "fonte": "Newsreader",
+          "peso": 400,
+          "corpo": [
+            22,
+            28
+          ],
+          "entrelinha": 135,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "corpo",
+          "nome": "Corpo",
+          "uso": "O texto do ensaio. Citações em itálico.",
+          "amostra": "Ensaios sobre arquitetura, design, história e os símbolos que moldam o ambiente construído.",
+          "fonte": "Newsreader",
+          "peso": 400,
+          "corpo": [
+            21,
+            21
+          ],
+          "entrelinha": 160,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "apoio",
+          "nome": "Apoio",
+          "uso": "Legendas e notas de rodapé.",
+          "amostra": "Planta do pavimento térreo, sem escala.",
+          "fonte": "IBM Plex Mono",
+          "peso": 400,
+          "corpo": [
+            13,
+            13
+          ],
+          "entrelinha": 150,
+          "espacamento": 0,
+          "caixa_alta": false
+        },
+        {
+          "id": "rotulo",
+          "nome": "Rótulo",
+          "uso": "Menu, datas, tipo e número da edição.",
+          "amostra": "Edição 01 · Ensaio",
+          "fonte": "IBM Plex Mono",
+          "peso": 400,
+          "corpo": [
+            13,
+            13
+          ],
+          "entrelinha": 120,
+          "espacamento": 6,
+          "caixa_alta": true
+        },
+        {
+          "id": "botao",
+          "nome": "Botão",
+          "uso": "Assinar, ler, ouvir.",
+          "amostra": "Receber por email",
+          "fonte": "Archivo",
+          "peso": 600,
+          "corpo": [
+            15,
+            15
+          ],
+          "entrelinha": 120,
+          "espacamento": 0,
+          "caixa_alta": false
+        }
+      ]
     }
   ],
   "textos": {

@@ -39,8 +39,8 @@ const BASE = new URL('../../', import.meta.url).href; // raiz da marca (marca.od
 const L = 794, A = 1123, M = 56, UTIL = L - 2 * M; // 682
 const PONTO_X = [28, 766];
 const CORPO = { fonte: 15, linha: 23 };
-// topo das maiúsculas da primeira linha do corpo, a partir do topo da caixa (Inter: ascendente 0,969; maiúscula 0,7275)
-const TOPO_MAIUSC = (CORPO.linha - CORPO.fonte * 1.2109) / 2 + CORPO.fonte * (0.96875 - 0.7275); // ≈ 6,04
+// topo das maiúsculas da primeira linha do corpo, a partir do topo da caixa (Public Sans: caixa 1,175; ascendente 0,95; maiúscula 0,723)
+const TOPO_MAIUSC = (CORPO.linha - CORPO.fonte * 1.175) / 2 + CORPO.fonte * (0.95 - 0.723); // ≈ 6,09
 const COLUNA = { mao: 56, campos: 160, corpo: 360, esq: 168, x: 264, larg: 474, fimCorpo: 1006, pagina: 1039 };
 const FICHA = { assinatura: 330, respiro: 48, entre: 42 };
 // logos (coordenadas do viewBox de cada arquivo)
@@ -116,9 +116,12 @@ const dados = (rec) => {
 };
 const campoHtml = (c) => `<div class="odd-rotulo">${esc(c.rotulo)}</div><div class="odd-valor">${esc(c.valor)}</div>`;
 
+// as folhas usam o esquema Branco da marca: fundo, texto e texto secundário vêm dele
+const novaFolha = () => { const f = el('div', 'odd-folha'); f.dataset.esquema = 'branco'; return f; };
+
 // ---- folhas -------------------------------------------------------------------
 function folhaColuna(rec, doc, primeira) {
-  const f = el('div', 'odd-folha');
+  const f = novaFolha();
   pontos(f, [COLUNA.mao + 28, A / 2, COLUNA.pagina]);
   f.append(mao(rec, M, COLUNA.mao, 56));
   let topoCorpo = COLUNA.campos;
@@ -161,7 +164,7 @@ function folhaColuna(rec, doc, primeira) {
 }
 
 function folhaFicha(rec, doc, primeira) {
-  const f = el('div', 'odd-folha');
+  const f = novaFolha();
   const as = assinaturaH(rec, M, M, FICHA.assinatura);
   f.append(as.no);
   const meio = M + as.alturaMaiusc / 2, pe = A - meio;
@@ -310,7 +313,7 @@ const transborda = (c) => c.scrollHeight > c.clientHeight + 0.5;
 export async function montar(alvo, doc, rec) {
   rec = rec || await recursos();
   if (document.fonts) {
-    await Promise.all(['400 15px Inter', '600 15px Inter', '600 10px Inter'].map((f) => document.fonts.load(f).catch(() => {})));
+    await Promise.all(['400 15px "Public Sans"', '700 15px "Public Sans"', '700 10px "Public Sans"'].map((f) => document.fonts.load(f).catch(() => {})));
   }
   alvo.replaceChildren();
   const nova = (primeira) => {

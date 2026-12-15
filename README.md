@@ -8,9 +8,9 @@ Publicado em **https://marca.odisse.com.br** (GitHub Pages). A página inicial m
 
 | Caminho | Conteúdo |
 |---|---|
-| `odisse.json` | Dados institucionais (nome, descrição, contato, endereço, redes, sites), paleta com a função de cada cor, papéis básicos e núcleos (sigla, cores, canais, selo e logos). Textos que se traduzem têm a versão `_en` ao lado |
-| `v1/marca.css` | Variáveis de cor, papéis básicos, cores por núcleo e a fonte Inter. Os valores seguem o `odisse.json`: quando a paleta muda pelo Universo, o mesmo commit reescreve estas linhas |
-| `v1/fontes/` | Inter variável (woff2), carregada pelo `marca.css` |
+| `odisse.json` | Dados institucionais (nome, descrição, contato, endereço, redes, sites), paleta (dez cores), esquemas (as cores por papel), tipografia (os oito estilos do Odisse e os da Hyperendoxa) e núcleos (sigla, canais, selo e logos). Textos que se traduzem têm a versão `_en` ao lado |
+| `v1/marca.css` | Cores (`--odisse-<nome>`), esquemas (`data-esquema`), estilos de texto (`data-estilo`) e as fontes Coda e Public Sans. Os valores seguem o `odisse.json`: quando a paleta muda pelo Universo, o mesmo commit reescreve estas linhas |
+| `v1/fontes/` | Coda 800 e Public Sans variável (woff2), carregadas pelo `marca.css`; Public Sans em TTF, para o PDF dos documentos; `hyperendoxa/`, só para as amostras da página inicial |
 | `logos/` | Logos dos núcleos, listados em `nucleos[].logos` do `odisse.json`. **O arquivo é o slot, o nome é livre:** cada peça tem `id` (`estudio-01`, `elaia-02`…) e `arquivo` = `logos/odisse-<id>.svg`, que nunca mudam; o `nome` (o que aparece no Universo e aqui) se renomeia à vontade na página Marca do Universo. O código dos sites e ferramentas aponta sempre para o arquivo do slot, nunca para o nome. Estúdio: 01 logotipo ODISSE (uma cor, `currentColor`; usado pela casca do Universo, formulários e landing pages), 02 com a mão, 03 completo, 04 assinatura horizontal e 05 assinatura vertical (ODISSE + "Estúdio de Arquitetura e Design"; os atributos `data-topo-maiusculas` e `data-altura-maiusculas` dizem onde está a altura das maiúsculas dentro do viewBox). Peça nova ganha o próximo slot do núcleo |
 | `v1/documentos/` | Folhas A4 da marca (Coluna e Ficha), montadas a partir do conteúdo que cada ferramenta manda. Ver "Documentos" abaixo |
 | `selos/` | Um selo de uma cor por núcleo, no slot `selos/odisse-<núcleo>.svg` (Estúdio: Mão, também nos posts únicos; Arquitetos: Roda; Objetos: Flor; Elaia: Sol). O nome do selo também se renomeia no Universo; o arquivo não muda |
@@ -28,6 +28,29 @@ const odisse = await fetch('https://marca.odisse.com.br/odisse.json').then(r => 
 ```
 
 Os sites públicos usam só esta camada (marca). As ferramentas internas do Universo usam esta camada mais a camada de interface do próprio Universo.
+
+## Esquemas e estilos
+
+Um site não escolhe cores: escolhe um **esquema** e usa os **papéis**. Trocar o nome do esquema repinta tudo o que está dentro dele.
+
+```html
+<body data-esquema="branco"> … <section data-esquema="azul"> … </section></body>
+```
+
+| Papel | Variável | Uso |
+|---|---|---|
+| Fundo | `--fundo` | Área dominante |
+| Texto | `--texto` | Títulos, corpo, logos e selos de uma cor |
+| Superfície | `--superficie` | Caixas, painéis e o lugar da imagem que ainda carrega |
+| Acento | `--acento` | Botões e marcações. Não usar em texto pequeno: alguns pares ficam perto de 3:1 |
+| Texto sobre acento | `--sobre-acento` | Dentro do acento |
+| Texto secundário | `--texto-secundario` | Legendas e apoio |
+| Contorno | `--contorno` | Linhas e divisões (cor do texto a 25%) |
+| Sobreposição | `--sobreposicao` | Sobre imagens (75%) |
+
+Esquemas: `branco`, `azul`, `bege`, `laranja`, `amarelo`, `marrom`, `azul-e-azul-claro`, `azul-escuro`, `azul-claro`, `azul-odisse`.
+
+Estilos de texto: `titulo-pagina`, `titulo-secao`, `subtitulo`, `introducao`, `corpo`, `apoio`, `rotulo`, `botao`, aplicados com `data-estilo`. **Rótulo orienta** (menus, categorias); **Apoio informa** (lugar, ficha, legendas). Links dentro do texto são Corpo.
 
 ## Documentos
 
@@ -53,11 +76,11 @@ O desenho mora aqui; o conteúdo, em cada ferramenta (o Universo guarda cartas, 
 
 ## Regras
 
-- **Versão no caminho do CSS.** Ajustes compatíveis (afinar uma cor) entram em `v1/`. Renomear ou remover variável = nova pasta `v2/`; `v1/` continua no ar até nenhum site depender dela.
+- **Versão no caminho do CSS.** A marca tem uma versão só, `v1/`, para não acumular definições. Em dezembro de 2026 a paleta, as fontes e os papéis foram trocados ali mesmo. Antes de renomear ou remover uma variável, migrar os sites que a usam.
 - **Só arquivos prontos para a web.** Originais (`.ai`, `.psd`, PDF da paleta) ficam no Drive, em `[Imagem]/0-marca`.
 - **SVGs limpos.** Sem scripts, sem links externos, sem metadados de editor.
 - **Fotos e vídeos não entram aqui.** Vão para o acervo do Universo (armazenamento de arquivos), não para o git.
 - Edição pelo Universo (página Marca): dados, cores e envio de logos viram commits neste repositório, com histórico. O Estúdio é a própria marca-mãe (`marca_mae: true`).
 - Ids de núcleo e de cor não mudam (os sites dependem deles); nomes de cor também ficam fixos, porque viram variáveis do CSS.
 
-A fonte Inter é distribuída sob a SIL Open Font License 1.1.
+As fontes são distribuídas sob a SIL Open Font License 1.1 (ver `v1/fontes/LICENCAS.md`).

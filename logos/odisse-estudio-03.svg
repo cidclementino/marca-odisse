@@ -4,13 +4,13 @@
   <defs>
     <style>
       .st0 {
-        stroke: #1d1d1b;
+        stroke: #141414;
         stroke-miterlimit: 10;
         stroke-width: .75px;
       }
 
       .st0, .st1 {
-        fill: #1d1d1b;
+        fill: #141414;
       }
     </style>
   </defs>

@@ -4,18 +4,32 @@
 // num PDF A4. Por ler as folhas já montadas, acompanha sozinho qualquer ajuste de desenho feito aqui na Marca.
 //
 //   import { pdf } from 'https://marca.odisse.com.br/v1/documentos/pdf.js';
-//   const blob = await pdf(doc, rec, { jsPDF, fontes: { normal: base64Ttf, negrito: base64Ttf } });
+//   const blob = await pdf(doc, rec, { jsPDF });
 //
 // `doc` é o mesmo do montador (modelo, campos, blocos, assinaturas…). jsPDF vem de quem chama (a ferramenta
-// já o carrega); `fontes` são a Inter em TTF (base64). Peso 600 ou mais sai em negrito.
+// já o carrega). A Public Sans em TTF vem daqui mesmo (v1/fontes/). Peso 600 ou mais sai em negrito.
 // A página precisa carregar documentos.css (o desenho das folhas).
 
 import { montar, recursos, MEDIDAS } from './documentos.js';
 
 const K = 595.28 / MEDIDAS.L;          // px da folha → pt do A4
+const FONTES = { normal: 'public-sans-400.ttf', bold: 'public-sans-700.ttf' };
 const ESCALA_IMG = 4;                  // logos e rubricas em 4× (nítidos na impressão)
 
+let ttf = null;                        // a fonte em base64, baixada uma vez só
+const base64 = async (arquivo) => {
+  const r = await fetch(new URL('../fontes/' + arquivo, import.meta.url));
+  if (!r.ok) throw new Error(`pdf: não consegui ler a fonte (${r.status})`);
+  const b = new Uint8Array(await r.arrayBuffer());
+  let s = '';
+  for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
+  return btoa(s);
+};
+
 function rgba(cor) {
+  // color-mix() chega como color(srgb 0.07 0.07 0.07 / 0.22)
+  const c = String(cor).match(/color\(srgb ([^)]+)\)/);
+  if (c) { const q = c[1].split(/[\s/]+/).filter(Boolean).map(Number); return { r: Math.round(q[0] * 255), g: Math.round(q[1] * 255), b: Math.round(q[2] * 255), a: q.length > 3 ? q[3] : 1 }; }
   const m = String(cor).match(/rgba?\(([^)]+)\)/);
   if (!m) return null;
   const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
@@ -119,7 +133,7 @@ async function desenharFolha(pdf, folha, fundoPapel) {
     const q = e.getBoundingClientRect();
     if (!q.width || !q.height) continue;
     const cs = getComputedStyle(e);
-    const cor = solida(cs.color, fundoPapel) || [63, 75, 87];
+    const cor = solida(cs.color, fundoPapel) || [20, 20, 20];
     try {
       const png = await imagemDe(e, q.width, q.height, `rgb(${cor.join(',')})`);
       pdf.addImage(png, 'PNG', X(q.left), Y(q.top), q.width * K, q.height * K, undefined, 'FAST');
@@ -135,23 +149,26 @@ async function desenharFolha(pdf, folha, fundoPapel) {
     const tam = parseFloat(cs.fontSize);
     const peso = Number(cs.fontWeight) >= 600 ? 'bold' : 'normal';
     const op = Number(cs.opacity) < 1 ? Number(cs.opacity) : 1;
-    let cor = solida(cs.color, fundoPapel) || [63, 75, 87];
+    let cor = solida(cs.color, fundoPapel) || [20, 20, 20];
     if (op < 1) cor = cor.map((v, i) => Math.round(v * op + fundoPapel[i] * (1 - op)));
     const espaco = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
-    pdf.setFont('Inter', peso); pdf.setFontSize(tam * K); pdf.setTextColor(...cor);
+    pdf.setFont('Public Sans', peso); pdf.setFontSize(tam * K); pdf.setTextColor(...cor);
     for (const l of linhasDe(n)) {
       const texto = transformar(l.texto, cs.textTransform);
-      // linha de base: topo da caixa da fonte + ascendente da Inter (0,969 do corpo)
+      // linha de base: topo da caixa da fonte + ascendente da Public Sans (0,95 do corpo)
       const meioCaixa = l.top + l.height / 2;
-      const linhaBase = meioCaixa - (tam * 1.2109) / 2 + tam * 0.96875;
+      const linhaBase = meioCaixa - (tam * 1.175) / 2 + tam * 0.95;
       const opcoes = { baseline: 'alphabetic' };
       if (espaco) opcoes.charSpace = espaco * K;
-      pdf.text(texto, X(l.left), Y(linhaBase), opcoes);
+      // à direita, a linha encosta na borda (os algarismos do PDF não são tabulares como os da tela)
+      const direita = cs.textAlign === 'right' || cs.textAlign === 'end';
+      if (direita) opcoes.align = 'right';
+      pdf.text(texto, X(direita ? l.right : l.left), Y(linhaBase), opcoes);
     }
   }
 }
 
-export async function pdf(doc, rec, { jsPDF, fontes } = {}) {
+export async function pdf(doc, rec, { jsPDF } = {}) {
   if (!jsPDF) throw new Error('pdf: falta o jsPDF');
   rec = rec || await recursos();
   const caixa = document.createElement('div');
@@ -162,12 +179,10 @@ export async function pdf(doc, rec, { jsPDF, fontes } = {}) {
     await montar(caixa, doc, rec);
     await Promise.all([...caixa.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
     const saida = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
-    if (fontes && fontes.normal) {
-      saida.addFileToVFS('Inter-Regular.ttf', fontes.normal); saida.addFont('Inter-Regular.ttf', 'Inter', 'normal');
-      saida.addFileToVFS('Inter-Bold.ttf', fontes.negrito || fontes.normal); saida.addFont('Inter-Bold.ttf', 'Inter', 'bold');
-    } else throw new Error('pdf: faltam as fontes (Inter em TTF)');
+    ttf = ttf || await Promise.all(Object.entries(FONTES).map(async ([estilo, arquivo]) => [estilo, arquivo, await base64(arquivo)]));
+    for (const [estilo, arquivo, dados] of ttf) { saida.addFileToVFS(arquivo, dados); saida.addFont(arquivo, 'Public Sans', estilo); }
     const folhas = [...caixa.querySelectorAll('.odd-folha')];
-    const papel = solida(getComputedStyle(folhas[0]).backgroundColor) || [250, 250, 247];
+    const papel = solida(getComputedStyle(folhas[0]).backgroundColor) || [251, 248, 241];
     for (const [i, f] of folhas.entries()) {
       if (i) saida.addPage('a4', 'portrait');
       await desenharFolha(saida, f, papel);

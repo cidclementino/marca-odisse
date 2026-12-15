@@ -17,8 +17,8 @@
   height: 1123px;
   overflow: hidden;
   box-sizing: border-box;
-  background: var(--odisse-papel);
-  color: var(--odisse-tinta);
+  background: var(--fundo);
+  color: var(--texto);
   font-family: var(--odisse-fonte);
   font-optical-sizing: auto;
   -webkit-print-color-adjust: exact;
@@ -29,67 +29,67 @@
 
 .odd-abs { position: absolute; }
 .odd-pequeno { font-size: 12px; line-height: 17px; }
-.odd-ponto { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--odisse-tinta); }
-.odd-filete { position: absolute; height: 1px; background: var(--odisse-tinta); }
+.odd-ponto { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--texto); }
+.odd-filete { position: absolute; height: 1px; background: var(--texto); }
 
 /* rótulo dos campos: maiúsculas pequenas */
-.odd-rotulo { font-size: 10px; line-height: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; }
+.odd-rotulo { font-size: 10px; line-height: 12px; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; margin-bottom: 3px; }
 .odd-valor { white-space: pre-line; overflow-wrap: anywhere; }
 
 /* campos da Coluna: duas colunas (220 | 234) e linhas largas embaixo */
 .odd-campos-coluna { display: grid; grid-template-columns: 220px 234px; column-gap: 20px; row-gap: 24px; }
 .odd-campos-coluna .odd-pilha { display: flex; flex-direction: column; gap: 12px; }
 .odd-campos-coluna .odd-largo { grid-column: 1 / -1; }
-.odd-campos-coluna .odd-largo .odd-valor { font-weight: 600; }
+.odd-campos-coluna .odd-largo .odd-valor { font-weight: 700; }
 
 /* tabela da Ficha: caixa fechada, campos que quebram linha */
-.odd-tabela { display: grid; border: 1px solid var(--odisse-tinta); font-size: 12px; line-height: 17px; }
+.odd-tabela { display: grid; border: 1px solid var(--texto); font-size: 12px; line-height: 17px; }
 .odd-tabela > div { padding: 10px; min-height: 52px; }
-.odd-tabela > div + div { border-left: 1px solid var(--odisse-tinta); }
-.odd-tabela > .odd-largo { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--odisse-tinta); }
-.odd-tabela > .odd-largo .odd-valor { font-weight: 600; }
+.odd-tabela > div + div { border-left: 1px solid var(--texto); }
+.odd-tabela > .odd-largo { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--texto); }
+.odd-tabela > .odd-largo .odd-valor { font-weight: 700; }
 
 /* corpo do texto */
 .odd-corpo { position: absolute; display: flex; flex-direction: column; gap: 15px; overflow: hidden;
   font-size: 15px; line-height: 23px; text-wrap: pretty; hyphens: manual; }
 .odd-corpo > * { flex: none; margin: 0; }
-.odd-corpo .odd-titulo { font-size: 20px; line-height: 27px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 8px; }
+.odd-corpo .odd-titulo { font-size: 20px; line-height: 27px; font-weight: 700; margin-bottom: 8px; }
 .odd-corpo .odd-fecho { margin-top: 8px; }
 .odd-corpo .odd-assinaturas { display: flex; flex-wrap: wrap; gap: 24px 48px; padding-top: 56px; }
-.odd-corpo .odd-assinaturas b { font-weight: 600; }
+.odd-corpo .odd-assinaturas b { font-weight: 700; }
 /* rubrica: abaixo da identificação, alinhada à esquerda; mesma caixa na prévia e na emissão (a paginação não muda) */
 .odd-corpo .odd-rubrica { display: block; box-sizing: border-box; width: 120px; height: 40px; margin-top: 10px;
   object-fit: contain; object-position: left center; }
 .odd-corpo .odd-rubrica-caixa { border: 1px dashed currentColor; border-radius: 2px; opacity: .45;
-  font-size: 9px; line-height: 38px; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+  font-size: 9px; line-height: 38px; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
 .odd-corpo .odd-anexos { font-size: 12px; line-height: 17px; padding-top: 8px; white-space: pre-line; }
 
 /* blocos: seção, cláusula, lista, nota, tabela (mesma régua de 23 px do corpo) */
-.odd-corpo .odd-secao { font-size: 15px; line-height: 23px; font-weight: 600; margin-top: 8px; }
-.odd-corpo .odd-clausula { font-size: 15px; line-height: 23px; font-weight: 600; margin-top: 8px; margin-bottom: -7px; }
+.odd-corpo .odd-secao { font-size: 15px; line-height: 23px; font-weight: 700; margin-top: 8px; }
+.odd-corpo .odd-clausula { font-size: 15px; line-height: 23px; font-weight: 700; margin-top: 8px; margin-bottom: -7px; }
 .odd-corpo > .odd-secao:first-child, .odd-corpo > .odd-clausula:first-child { margin-top: 0; }
 .odd-corpo .odd-num { font-variant-numeric: tabular-nums; }
-.odd-corpo .odd-negrito { font-weight: 600; }
+.odd-corpo .odd-negrito { font-weight: 700; }
 .odd-corpo .odd-item { position: relative; padding-left: 24px; }
 .odd-corpo .odd-item + .odd-item { margin-top: -8px; }
 .odd-corpo .odd-marca { position: absolute; left: 0; top: 0; font-variant-numeric: tabular-nums; }
 .odd-corpo .odd-nota { font-size: 12px; line-height: 17px; }
 .odd-corpo .odd-tab { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 19px; font-variant-numeric: tabular-nums; }
-.odd-corpo .odd-tab th { font-size: 10px; line-height: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
-  text-align: left; vertical-align: bottom; padding: 0 8px 6px; border-bottom: 1px solid var(--odisse-tinta); }
+.odd-corpo .odd-tab th { font-size: 10px; line-height: 12px; letter-spacing: .04em; text-transform: uppercase; font-weight: 700;
+  text-align: left; vertical-align: bottom; padding: 0 8px 6px; border-bottom: 1px solid var(--texto); }
 .odd-corpo .odd-tab td { padding: 6px 8px; vertical-align: top; overflow-wrap: anywhere;
-  border-bottom: 1px solid color-mix(in srgb, var(--odisse-tinta) 22%, transparent); }
+  border-bottom: 1px solid color-mix(in srgb, var(--texto) 22%, transparent); }
 .odd-corpo .odd-tab th:first-child, .odd-corpo .odd-tab td:first-child { padding-left: 0; }
 .odd-corpo .odd-tab th:last-child, .odd-corpo .odd-tab td:last-child { padding-right: 0; }
 .odd-corpo .odd-tab .odd-dir { text-align: right; }
 .odd-corpo .odd-tab .odd-centro { text-align: center; }
-.odd-corpo .odd-tab tr:has(+ tr.odd-total) td { border-bottom-color: var(--odisse-tinta); }
-.odd-corpo .odd-tab tr.odd-total td { font-weight: 600; border-bottom: 0; }
+.odd-corpo .odd-tab tr:has(+ tr.odd-total) td { border-bottom-color: var(--texto); }
+.odd-corpo .odd-tab tr.odd-total td { font-weight: 700; border-bottom: 0; }
 
 /* quadrícula de pontos (5 mm, ponto maior a cada 25 mm) */
 .odd-pontos { position: absolute;
-  background-image: radial-gradient(circle, var(--odisse-tinta) 1.4px, transparent 1.6px),
-                    radial-gradient(circle, #7C8792 .8px, transparent 1px); }
+  background-image: radial-gradient(circle, var(--texto) 1.4px, transparent 1.6px),
+                    radial-gradient(circle, var(--texto-secundario) .8px, transparent 1px); }
 
 /* ---- impressão: só as folhas, uma por página ---- */
 .odd-impressao { display: none; }
