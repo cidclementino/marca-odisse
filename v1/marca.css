@@ -82,6 +82,13 @@
   --contorno: color-mix(in srgb, var(--odisse-preto) 25%, transparent);
   --sobreposicao: color-mix(in srgb, var(--odisse-preto) 75%, transparent);
 }
+[data-esquema="preto"] {
+  --fundo: var(--odisse-preto); --texto: var(--odisse-amarelo);
+  --superficie: var(--odisse-preto); --acento: var(--odisse-amarelo); --sobre-acento: var(--odisse-preto);
+  --texto-secundario: color-mix(in srgb, var(--odisse-amarelo) 75%, transparent);
+  --contorno: color-mix(in srgb, var(--odisse-amarelo) 25%, transparent);
+  --sobreposicao: color-mix(in srgb, var(--odisse-preto) 75%, transparent);
+}
 [data-esquema="marrom"] {
   --fundo: var(--odisse-marrom); --texto: var(--odisse-amarelo);
   --superficie: var(--odisse-preto); --acento: var(--odisse-laranja); --sobre-acento: var(--odisse-preto);

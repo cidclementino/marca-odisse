@@ -48,7 +48,7 @@ Um site não escolhe cores: escolhe um **esquema** e usa os **papéis**. Trocar 
 | Contorno | `--contorno` | Linhas e divisões (cor do texto a 25%) |
 | Sobreposição | `--sobreposicao` | Sobre imagens (75%) |
 
-Esquemas: `branco`, `azul`, `bege`, `laranja`, `amarelo`, `marrom`, `azul-e-azul-claro`, `azul-escuro`, `azul-claro`, `azul-odisse`.
+Esquemas: `branco`, `azul`, `bege`, `laranja`, `amarelo`, `preto`, `marrom`, `azul-e-azul-claro`, `azul-escuro`, `azul-claro`, `azul-odisse`.
 
 Estilos de texto: `titulo-pagina`, `titulo-secao`, `subtitulo`, `introducao`, `corpo`, `apoio`, `rotulo`, `botao`, aplicados com `data-estilo`. **Rótulo orienta** (menus, categorias); **Apoio informa** (lugar, ficha, legendas). Links dentro do texto são Corpo.
 

@@ -225,7 +225,7 @@
       "descricao_en": "",
       "esquemas": {
         "principal": "amarelo",
-        "secundario": ""
+        "secundario": "preto"
       },
       "sites": [
         "nucleo-hyperendoxa"
@@ -435,6 +435,27 @@
       },
       "contorno": {
         "cor": "preto",
+        "opacidade": 25
+      },
+      "sobreposicao": {
+        "cor": "preto",
+        "opacidade": 75
+      }
+    },
+    {
+      "id": "preto",
+      "nome": "Preto",
+      "fundo": "preto",
+      "texto": "amarelo",
+      "superficie": "preto",
+      "acento": "amarelo",
+      "sobre_acento": "preto",
+      "texto_secundario": {
+        "cor": "amarelo",
+        "opacidade": 75
+      },
+      "contorno": {
+        "cor": "amarelo",
         "opacidade": 25
       },
       "sobreposicao": {
