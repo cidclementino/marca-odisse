@@ -354,7 +354,7 @@ function dados(d) {
     ['Endereço', esc(`${e.logradouro}, ${e.bairro}, ${e.cidade}/${e.uf}, CEP ${e.cep}`) + (e.caixa_postal ? '<br>Caixa postal ' + esc(e.caixa_postal) : '')],
     ['Redes', Object.entries(d.redes).map(([k, u]) => link(u, redes[k] || k)).join(', ')],
     ['Sites', Object.values(d.sites).map((u) => link(u, u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))).join(', ')],
-    ['Núcleos', d.nucleos.map((n) => `<b>${esc(n.nome)}</b>: ${esc(n.descricao)}`).join('<br>')],
+    ['Núcleos', d.nucleos.map((n) => `<b>${esc(n.nome)}</b>${n.descricao ? ': ' + esc(n.descricao) : ''}`).join('<br>')],
     ['Atualizado em', esc(d.atualizado.split('-').reverse().join('/'))],
   ];
   $('tabela-dados').innerHTML = '<tbody>' + linhas.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('') + '</tbody>';
