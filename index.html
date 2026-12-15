@@ -331,7 +331,7 @@ function pecas(d) {
     const titulo = (t) => `<h3 data-estilo="subtitulo"${t ? '' : ' aria-hidden="true"'}>${t ? esc(t) : '&nbsp;'}</h3>`;
     const curto = (n) => n.nome.replace(/^Odisse /, '');
     fila.forEach((n) => (n.logos || []).forEach((l, i) => {
-      const el = peca(l.arquivo, l.nome, { mono: !!l.mono });
+      const el = peca(l.arquivo, d.atribuicoes?.find((a) => a.id === l.atribuicao)?.nome || l.nome, { mono: !!l.mono });
       if (fila.length > 1) el.insertAdjacentHTML('afterbegin', titulo(i ? '' : curto(n)));
       g.append(el);
     }));
@@ -339,7 +339,7 @@ function pecas(d) {
     if (fila.length === 1) b.innerHTML = titulo(curto(fila[0]));
     b.append(g); $('lista-logos').append(b);
   });
-  d.nucleos.forEach((n) => n.selo && $('lista-selos').append(peca(n.selo.arquivo, n.selo.nome, { mono: true, selo: true, uso: `${n.nome.replace(/^Odisse /, '')}. ${n.selo.uso}.` })));
+  d.nucleos.forEach((n) => n.selo && $('lista-selos').append(peca(n.selo.arquivo, n.selo.nome, { mono: true, selo: true, uso: n.nome.replace(/^Odisse /, '') })));
 }
 
 function dados(d) {
@@ -347,11 +347,12 @@ function dados(d) {
   const e = d.endereco, redes = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', substack: 'Substack' };
   const linhas = [
     ['Nome', esc(d.nome_completo)], ['Descrição', esc(d.descricao)], ['Fundadores', esc(d.fundadores.join(' e '))],
-    ['E-mail', link('mailto:' + d.contato.email, d.contato.email)], ['Telefone e WhatsApp', link(d.contato.whatsapp_link, d.contato.telefone)],
+    ['E-mail', link('mailto:' + d.contato.email, d.contato.email)], ['Telefone', link('tel:' + d.contato.telefone.replace(/[^+\d]/g, ''), d.contato.telefone)],
+    ...(d.contato.whatsapp ? [['WhatsApp', link(d.contato.whatsapp_link, '+' + d.contato.whatsapp.replace(/^(55)(\d{2})(\d{4,5})(\d{4})$/, '$1 $2 $3-$4'))]] : []),
     ['Endereço', esc(`${e.logradouro}, ${e.bairro}, ${e.cidade}/${e.uf}, CEP ${e.cep}`) + (e.caixa_postal ? '<br>Caixa postal ' + esc(e.caixa_postal) : '')],
     ['Redes', Object.entries(d.redes).map(([k, u]) => link(u, redes[k] || k)).join(', ')],
     ['Sites', Object.values(d.sites).map((u) => link(u, u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))).join(', ')],
-    ['Núcleos', d.nucleos.map((n) => `${esc(n.nome)}: ${esc(n.conteudo.charAt(0).toLowerCase() + n.conteudo.slice(1))}`).join('<br>')],
+    ['Núcleos', d.nucleos.map((n) => `<b>${esc(n.nome)}</b>: ${esc(n.descricao)}`).join('<br>')],
     ['Atualizado em', esc(d.atualizado.split('-').reverse().join('/'))],
   ];
   $('tabela-dados').innerHTML = '<tbody>' + linhas.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('') + '</tbody>';

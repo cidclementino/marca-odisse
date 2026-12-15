@@ -37,50 +37,89 @@
     "herma": "https://herma.odisse.com.br/",
     "objetos": "https://www.odisseobjetos.com/"
   },
+  "atribuicoes": [
+    {
+      "id": "principal",
+      "nome": "Logo principal",
+      "uso": "Topo dos sites e ferramentas"
+    },
+    {
+      "id": "completo",
+      "nome": "Logo com selo",
+      "uso": ""
+    },
+    {
+      "id": "assinatura_horizontal",
+      "nome": "Assinatura horizontal",
+      "uso": "Documentos e página de links"
+    },
+    {
+      "id": "assinatura_vertical",
+      "nome": "Assinatura vertical",
+      "uso": "Rodapé das landing pages"
+    },
+    {
+      "id": "avatar",
+      "nome": "Avatar",
+      "uso": "Foto de perfil nas redes"
+    },
+    {
+      "id": "selo",
+      "nome": "Selo",
+      "uso": "Favicon, posts e marcações"
+    }
+  ],
   "nucleos": [
     {
       "id": "estudio",
       "nome": "Odisse Estúdio",
       "sigla": "OE",
       "marca_mae": true,
-      "conteudo": "Pessoas, obras e bastidores",
-      "conteudo_en": "",
+      "descricao": "Estúdio de arquitetura e design em João Pessoa. Projetos de arquitetura, interiores, objetos autorais e pesquisa editorial.",
+      "descricao_en": "Architecture and design studio in João Pessoa, Brazil. Architecture, interiors, original objects and editorial research.",
+      "esquemas": {
+        "principal": "branco",
+        "secundario": "azul"
+      },
       "sites": [],
       "redes": [],
       "selo": {
         "nome": "Mão",
-        "arquivo": "selos/odisse-estudio.svg",
-        "uso": "Assina o Estúdio e todo post único, de qualquer núcleo",
-        "uso_en": ""
+        "arquivo": "selos/odisse-estudio.svg"
       },
       "logos": [
         {
-          "id": "estudio-03",
-          "nome": "Estúdio completo",
-          "arquivo": "logos/odisse-estudio-03.svg"
-        },
-        {
           "id": "estudio-01",
+          "atribuicao": "principal",
           "nome": "Estúdio 01",
           "arquivo": "logos/odisse-estudio-01.svg",
           "mono": true
         },
         {
-          "id": "estudio-02",
-          "nome": "Estúdio 02",
-          "arquivo": "logos/odisse-estudio-02.svg"
+          "id": "estudio-03",
+          "atribuicao": "completo",
+          "nome": "Estúdio completo",
+          "arquivo": "logos/odisse-estudio-03.svg"
         },
         {
           "id": "estudio-04",
-          "nome": "Assinatura horizontal",
+          "atribuicao": "assinatura_horizontal",
+          "nome": "Estúdio 04",
           "arquivo": "logos/odisse-estudio-04.svg",
           "mono": true
         },
         {
           "id": "estudio-05",
-          "nome": "Assinatura vertical",
+          "atribuicao": "assinatura_vertical",
+          "nome": "Estúdio 05",
           "arquivo": "logos/odisse-estudio-05.svg",
           "mono": true
+        },
+        {
+          "id": "estudio-02",
+          "atribuicao": "avatar",
+          "nome": "Estúdio 02",
+          "arquivo": "logos/odisse-estudio-02.svg"
         }
       ]
     },
@@ -88,21 +127,24 @@
       "id": "arquitetos",
       "nome": "Odisse Arquitetos",
       "sigla": "OA",
-      "conteudo": "Projetos de arquitetura e interiores",
-      "conteudo_en": "",
+      "descricao": "Projetos residenciais, comerciais e de reforma pensados a partir da tensão entre território, programa e arquétipo. Rigor técnico e investigação histórica em cada especificidade.",
+      "descricao_en": "",
+      "esquemas": {
+        "principal": "",
+        "secundario": ""
+      },
       "sites": [
         "projetos"
       ],
       "redes": [],
       "selo": {
         "nome": "Roda",
-        "arquivo": "selos/odisse-arquitetos.svg",
-        "uso": "Carrosséis de projeto",
-        "uso_en": ""
+        "arquivo": "selos/odisse-arquitetos.svg"
       },
       "logos": [
         {
           "id": "arquitetos-01",
+          "atribuicao": "avatar",
           "nome": "Arquitetos 01",
           "arquivo": "logos/odisse-arquitetos-01.svg"
         }
@@ -112,21 +154,24 @@
       "id": "objetos",
       "nome": "Odisse Objetos",
       "sigla": "OO",
-      "conteudo": "Peças autorais e loja",
-      "conteudo_en": "",
+      "descricao": "Mobiliário e peças autorais que traduzem a mesma pesquisa formal da arquitetura em escala de objeto — matéria, gesto e permanência.",
+      "descricao_en": "",
+      "esquemas": {
+        "principal": "",
+        "secundario": ""
+      },
       "sites": [
         "objetos"
       ],
       "redes": [],
       "selo": {
         "nome": "Flor",
-        "arquivo": "selos/odisse-objetos.svg",
-        "uso": "Peças e loja",
-        "uso_en": ""
+        "arquivo": "selos/odisse-objetos.svg"
       },
       "logos": [
         {
           "id": "objetos-01",
+          "atribuicao": "avatar",
           "nome": "Objetos 01",
           "arquivo": "logos/odisse-objetos-01.svg"
         }
@@ -136,26 +181,30 @@
       "id": "elaia",
       "nome": "Odisse Elaia",
       "sigla": "EL",
-      "conteudo": "Ensaios e podcast",
-      "conteudo_en": "",
+      "descricao": "O braço editorial do Odisse — um espaço permanente de pesquisa e escrita sobre arquitetura, design e os arquétipos que atravessam o que construímos.",
+      "descricao_en": "",
+      "esquemas": {
+        "principal": "",
+        "secundario": ""
+      },
       "sites": [],
       "redes": [
         "substack"
       ],
       "selo": {
         "nome": "Sol",
-        "arquivo": "selos/odisse-elaia.svg",
-        "uso": "Ensaios e podcast",
-        "uso_en": ""
+        "arquivo": "selos/odisse-elaia.svg"
       },
       "logos": [
         {
           "id": "elaia-01",
+          "atribuicao": "principal",
           "nome": "Elaia 01",
           "arquivo": "logos/odisse-elaia-01.svg"
         },
         {
           "id": "elaia-02",
+          "atribuicao": "avatar",
           "nome": "Elaia 02",
           "arquivo": "logos/odisse-elaia-02.svg"
         }
