@@ -41,6 +41,9 @@
   /* Fontes */
   --odisse-fonte-titulo: 'Coda', 'Arial Black', sans-serif;
   --odisse-fonte: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Botões: o boleamento padrão dos cantos. Todo botão com texto, em todos os sites, usa esta variável. */
+  --odisse-raio-botao: 4px;
 }
 
 /* Esquemas: os papéis de cor. Derivados (texto secundário, contorno, sobreposição) têm cor e opacidade. */
@@ -123,4 +126,5 @@
 [data-estilo="corpo"] { font: 400 1rem/1.5 var(--odisse-fonte); letter-spacing: 0; text-transform: none; }
 [data-estilo="apoio"] { font: 400 0.875rem/1.45 var(--odisse-fonte); letter-spacing: 0; text-transform: none; }
 [data-estilo="rotulo"] { font: 400 0.875rem/1.2 var(--odisse-fonte); letter-spacing: 0.04em; text-transform: uppercase; }
-[data-estilo="botao"] { font: 700 1rem/1.2 var(--odisse-fonte); letter-spacing: 0; text-transform: none; }
+/* Botão leva também o boleamento dos cantos */
+[data-estilo="botao"] { font: 700 1rem/1.2 var(--odisse-fonte); letter-spacing: 0; text-transform: none; border-radius: var(--odisse-raio-botao); }

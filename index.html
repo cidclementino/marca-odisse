@@ -57,7 +57,7 @@
   .amostra { background: var(--fundo); color: var(--texto); border-radius: 12px; padding: 32px; box-shadow: inset 0 0 0 1px var(--contorno); display: flex; flex-direction: column; gap: 24px; }
   .amostra .topo { display: flex; justify-content: space-between; align-items: center; }
   .amostra .topo svg { height: 48px; width: 29px; display: block; }
-  .amostra .acento { align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 6px; background: var(--acento); color: var(--sobre-acento); }
+  .amostra .acento { align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: var(--acento); color: var(--sobre-acento); }
   .amostra .contorno { border-top: 2px solid var(--contorno); padding-top: 10px; }
   .amostra .superficie { background: var(--superficie); border-radius: 8px; padding: 20px; }
   .amostra .imagem { position: relative; height: 200px; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; }
@@ -101,6 +101,12 @@
   .estilo dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 14px 24px; }
   .estilo dt { color: var(--texto-secundario); }
 
+  /* Botões */
+  .botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .botoes > div { background: var(--fundo); color: var(--texto); border-radius: 12px; padding: 32px; box-shadow: inset 0 0 0 1px var(--contorno); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .bt { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 24px; border: 1px solid var(--acento); background: var(--acento); color: var(--sobre-acento); }
+  .bt.contorno { background: transparent; border-color: var(--texto); color: var(--texto); }
+
   /* Logos, selos e favicon */
   .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 32px 20px; }
   .peca h3 { margin-bottom: 16px; }
@@ -140,7 +146,7 @@
   <header class="cabeca">
     <h1 id="logo-topo" role="img" aria-label="Marca Odisse"></h1>
     <nav aria-label="Seções">
-      <a href="#cores">Cores</a><a href="#esquemas">Esquemas</a><a href="#tipografia">Tipografia</a><a href="#logos">Logos</a>
+      <a href="#cores">Cores</a><a href="#esquemas">Esquemas</a><a href="#tipografia">Tipografia</a><a href="#botoes">Botões</a><a href="#logos">Logos</a>
       <a href="#selos">Selos</a><a href="#favicon">Favicon</a><a href="#dados">Dados</a><a href="#uso">Como usar</a>
     </nav>
   </header>
@@ -192,6 +198,15 @@
     <div id="estilos"></div>
   </section>
 
+  <section id="botoes">
+    <h2 data-estilo="titulo-secao">Botões</h2>
+    <p class="intro" data-estilo="introducao">Todo botão com texto tem os cantos boleados em <span id="raio"></span>. O principal é cheio; o secundário, com contorno. Só de ícone, círculo.</p>
+    <div class="bloco botoes">
+      <div data-esquema="branco"><span class="bt" data-estilo="botao">Ver projeto</span><span class="bt contorno" data-estilo="botao">Falar no WhatsApp</span></div>
+      <div data-esquema="azul"><span class="bt" data-estilo="botao">Ver projeto</span><span class="bt contorno" data-estilo="botao">Falar no WhatsApp</span></div>
+    </div>
+  </section>
+
   <section id="logos">
     <h2 data-estilo="titulo-secao">Logos</h2>
     <p class="intro" data-estilo="introducao">Os de uma cor assumem a cor do texto ao redor.</p>
@@ -237,11 +252,14 @@ color: var(--texto);</pre></div>
 <pre data-esquema="azul-escuro">&lt;h2 data-estilo="titulo-secao"&gt;…&lt;/h2&gt;</pre></div>
       <div class="coluna"><h3 data-estilo="subtitulo">4. Usar uma cor solta</h3><p>Quando a peça não segue um esquema.</p>
 <pre data-esquema="azul-escuro">color: var(--odisse-azul);</pre></div>
-      <div class="coluna"><h3 data-estilo="subtitulo">5. Ler os dados</h3><p>Nome, contato, endereço e redes.</p>
+      <div class="coluna"><h3 data-estilo="subtitulo">5. Bolear um botão</h3><p>O estilo Botão já traz o boleamento. Sem ele, use a variável.</p>
+<pre data-esquema="azul-escuro">&lt;a data-estilo="botao"&gt;…&lt;/a&gt;
+
+border-radius: var(--odisse-raio-botao);</pre></div>
+      <div class="coluna"><h3 data-estilo="subtitulo">6. Ler os dados</h3><p>Nome, contato, endereço e redes.</p>
 <pre data-esquema="azul-escuro">const odisse = await fetch(
   'https://marca.odisse.com.br/odisse.json'
 ).then(r =&gt; r.json());</pre></div>
-      <div class="coluna"></div>
     </div>
     <div class="bloco" style="margin-top:56px"><h3 data-estilo="subtitulo">Nomes no código</h3><div class="duas" id="nomes"></div></div>
   </section>
@@ -360,6 +378,7 @@ function dados(d) {
   $('tabela-dados').innerHTML = '<tbody>' + linhas.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('') + '</tbody>';
 }
 
+$('raio').textContent = getComputedStyle(document.documentElement).getPropertyValue('--odisse-raio-botao').trim().replace('px', ' px');
 texto('logos/odisse-estudio-01.svg').then((s) => { $('logo-topo').innerHTML = s; });
 texto('selos/odisse-estudio.svg').then((s) => { $('mao-amostra').innerHTML = s; });
 fetch('odisse.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {

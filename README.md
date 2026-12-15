@@ -52,6 +52,10 @@ Esquemas: `branco`, `azul`, `bege`, `laranja`, `amarelo`, `marrom`, `azul-e-azul
 
 Estilos de texto: `titulo-pagina`, `titulo-secao`, `subtitulo`, `introducao`, `corpo`, `apoio`, `rotulo`, `botao`, aplicados com `data-estilo`. **Rótulo orienta** (menus, categorias); **Apoio informa** (lugar, ficha, legendas). Links dentro do texto são Corpo.
 
+## Botões
+
+**Todo botão com texto tem os cantos levemente boleados**, em todos os sites: `border-radius: var(--odisse-raio-botao)` (4 px). O estilo `data-estilo="botao"` já traz o boleamento; um botão sem esse estilo usa a variável. Nenhum site escreve o valor: mudou no `marca.css`, mudou em todos. O principal é cheio (`--acento` com `--sobre-acento`); o secundário tem contorno de 1 px. Botões só de ícone continuam em círculo.
+
 ## Documentos
 
 ```html
