@@ -35,7 +35,8 @@
     "institucional": "https://www.odisse.com.br/",
     "projetos": "https://servicos.odisse.com.br/",
     "herma": "https://herma.odisse.com.br/",
-    "objetos": "https://www.odisseobjetos.com/"
+    "objetos": "https://www.odisseobjetos.com/",
+    "nucleo-hyperendoxa": "https://hyperendoxa.com/"
   },
   "atribuicoes": [
     {
@@ -215,6 +216,22 @@
           "mono": true
         }
       ]
+    },
+    {
+      "id": "hyperendoxa",
+      "nome": "Hyperendoxa",
+      "sigla": "HY",
+      "descricao": "",
+      "descricao_en": "",
+      "esquemas": {
+        "principal": "amarelo",
+        "secundario": ""
+      },
+      "sites": [
+        "nucleo-hyperendoxa"
+      ],
+      "redes": [],
+      "logos": []
     }
   ],
   "paleta": [
