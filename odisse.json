@@ -263,8 +263,8 @@
       "fundo": "branco",
       "texto": "preto",
       "superficie": "bege",
-      "acento": "laranja",
-      "sobre_acento": "preto",
+      "acento": "azul",
+      "sobre_acento": "branco",
       "texto_secundario": {
         "cor": "azul-odisse",
         "opacidade": 100
@@ -284,7 +284,7 @@
       "fundo": "azul",
       "texto": "branco",
       "superficie": "azul-escuro",
-      "acento": "amarelo",
+      "acento": "bege",
       "sobre_acento": "preto",
       "texto_secundario": {
         "cor": "azul-claro",

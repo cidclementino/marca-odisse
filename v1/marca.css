@@ -46,14 +46,14 @@
 /* Esquemas: os papéis de cor. Derivados (texto secundário, contorno, sobreposição) têm cor e opacidade. */
 [data-esquema="branco"] {
   --fundo: var(--odisse-branco); --texto: var(--odisse-preto);
-  --superficie: var(--odisse-bege); --acento: var(--odisse-laranja); --sobre-acento: var(--odisse-preto);
+  --superficie: var(--odisse-bege); --acento: var(--odisse-azul); --sobre-acento: var(--odisse-branco);
   --texto-secundario: var(--odisse-azul-odisse);
   --contorno: color-mix(in srgb, var(--odisse-preto) 25%, transparent);
   --sobreposicao: color-mix(in srgb, var(--odisse-preto) 75%, transparent);
 }
 [data-esquema="azul"] {
   --fundo: var(--odisse-azul); --texto: var(--odisse-branco);
-  --superficie: var(--odisse-azul-escuro); --acento: var(--odisse-amarelo); --sobre-acento: var(--odisse-preto);
+  --superficie: var(--odisse-azul-escuro); --acento: var(--odisse-bege); --sobre-acento: var(--odisse-preto);
   --texto-secundario: var(--odisse-azul-claro);
   --contorno: color-mix(in srgb, var(--odisse-branco) 25%, transparent);
   --sobreposicao: color-mix(in srgb, var(--odisse-azul-escuro) 75%, transparent);
