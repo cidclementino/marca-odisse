@@ -231,7 +231,15 @@
         "nucleo-hyperendoxa"
       ],
       "redes": [],
-      "logos": []
+      "logos": [
+        {
+          "id": "hyperendoxa-avatar",
+          "atribuicao": "avatar",
+          "nome": "Hyperendoxa avatar",
+          "arquivo": "logos/odisse-hyperendoxa-avatar.svg",
+          "mono": true
+        }
+      ]
     }
   ],
   "paleta": [
