@@ -1,0 +1,85 @@
+/*
+  Apresentações Odisse — v1 · páginas A4 na horizontal (1123 × 794 px). O desenho de cada modelo está em apresentacao.js;
+  aqui, os estilos de texto e as peças. As cores vêm do esquema da página (data-esquema, marca.css).
+
+  Uso:  <link rel="stylesheet" href="https://marca.odisse.com.br/v1/documentos/apresentacao.css">
+
+  Apr_capa e Apr_título são variantes do Título de seção da marca, como o Doc_título da folha padrão: a mesma Coda, em
+  medida fixa e com a entrelinha aberta, para os acentos não encostarem na linha de cima.
+*/
+
+@import url('../marca.css');
+
+.oda-pagina { --apr-capa: 800 56px/72px var(--odisse-fonte-titulo); --apr-titulo: 800 32px/40px var(--odisse-fonte-titulo);
+  --foto: color-mix(in srgb, var(--texto) 12%, var(--fundo));
+  position: relative; width: 1123px; height: 794px; overflow: hidden; box-sizing: border-box; background: var(--fundo); color: var(--texto);
+  font: var(--doc-corpo); font-optical-sizing: auto; text-align: left; }
+.oda-pagina * { box-sizing: border-box; }
+.oda-cx, .oda-foto, .oda-painel, .oda-logo { position: absolute; }
+.oda-logo { display: block; }
+.oda-painel { left: 0; top: 0; bottom: 0; width: 472.4px; background: var(--superficie); }
+
+/* ---- textos */
+.oda-t { white-space: pre-wrap; overflow-wrap: break-word; margin: 0; }
+.oda-capa { font: var(--apr-capa); text-transform: uppercase; }
+.oda-titulo { font: var(--apr-titulo); text-transform: uppercase; }
+.oda-sub { font: var(--doc-subtitulo); }
+.oda-corpo { font: var(--doc-corpo); }
+.oda-apoio { font: var(--doc-apoio); }
+.oda-rotulo { font: var(--doc-rotulo); letter-spacing: .04em; text-transform: uppercase; }
+.oda-sec { color: var(--texto-secundario); }
+.oda-forte { font-weight: 700; }
+.oda-dir { text-align: right; }
+.oda-pagina b { font-weight: 700; }
+.oda-pagina a { color: inherit; text-decoration: none; }
+
+/* ---- fotos: preenchem a moldura (x, y = ponto que fica à vista; z = aproximação) ou entram inteiras */
+.oda-foto { overflow: hidden; background: var(--foto); }
+.oda-foto img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--x) var(--y);
+  transform: scale(var(--z)); transform-origin: var(--x) var(--y); }
+.oda-foto img.is-inteira { object-fit: contain; }
+.oda-foto:has(img.is-inteira) { background: transparent; }
+
+/* ---- peças */
+.oda-item:not(.oda-cx) { position: relative; }
+.oda-linha { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 8px 0; border-top: 1px solid var(--contorno); }
+.oda-linha > .oda-rotulo { padding-top: 4px; }
+.oda-cx .oda-linhas { margin-top: 16px; }
+.oda-cx > .oda-linhas:first-child { margin-top: 0; }
+.oda-sintese { padding-top: 24px; border-top: 1px solid var(--contorno); }
+.oda-abaixo { margin-top: 16px; }
+.oda-ind { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; padding: 14px 0; border-top: 1px solid var(--contorno); font: var(--doc-subtitulo); font-weight: 400; }
+.oda-ind.is-cheio { padding: 6px 0; font: var(--doc-corpo); }
+.oda-ind > :last-child { text-align: right; }
+.oda-2col { columns: 2; column-gap: 18.9px; }
+.oda-ficha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18.9px; }
+.oda-ficha > .oda-item { padding: 8px 0 12px; border-top: 1px solid var(--contorno); }
+.oda-ficha .oda-rotulo { margin-bottom: 6px; }
+.oda-etapas { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 18.9px; }
+.oda-etapas > .oda-item { padding-top: 14px; border-top: 1px solid var(--texto); }
+.oda-etapas .oda-sub { margin-top: 18px; }
+.oda-etapas .oda-apoio { margin-top: 2px; }
+.oda-etapas .oda-corpo { margin-top: 12px; }
+.oda-grupo { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 18.9px; }
+.oda-comp .oda-sub { padding: 6px 0 14px; }
+.oda-campo { padding: 8px 0 12px; border-top: 1px solid var(--contorno); }
+.oda-campo .oda-rotulo { margin-bottom: 6px; }
+.oda-niveis > .oda-item { display: grid; grid-template-columns: 48px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--contorno); }
+.oda-niveis > .oda-rotulo, .oda-linhas > .oda-rotulo { margin-bottom: 10px; }
+.oda-niveis + .oda-linhas { margin-top: 28px; }
+
+/* ---- na edição: o texto de apoio aparece no campo vazio e não sai na página final */
+.is-editar .oda-t[data-c]:empty::before { content: attr(data-ph); color: color-mix(in srgb, var(--texto) 62%, var(--fundo)); pointer-events: none; }
+.is-editar .oda-t[data-c] { min-height: 1em; outline: none; border-radius: 2px; cursor: text; }
+.is-editar .oda-t[data-c]:hover { box-shadow: 0 0 0 1px rgba(60, 130, 220, .5); }
+.is-editar .oda-t[data-c]:focus { box-shadow: 0 0 0 2px #3C82DC; }
+.is-editar .is-estoura { box-shadow: 0 0 0 2px #C0574A; }
+.oda-aviso { font: var(--doc-corpo); color: var(--texto-secundario); }
+.oda-mais, .oda-tirar { border: 0; padding: 0; background: none; cursor: pointer; font: 600 14px/1.45 var(--odisse-fonte); color: var(--texto-secundario); }
+.oda-mais { padding: 8px 0; text-align: left; opacity: 0; }
+.is-editar:hover .oda-mais, .oda-mais:focus-visible { opacity: 1; }
+.oda-mais:hover { color: var(--texto); }
+.oda-etapas .oda-mais, .oda-ficha .oda-mais { align-self: start; border-top: 1px dashed var(--contorno); }
+.oda-etapas .oda-mais { position: absolute; left: 0; top: -34px; border: 0; }
+.oda-tirar { position: absolute; right: 0; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--texto); color: var(--fundo); font-size: 15px; line-height: 24px; text-align: center; display: none; z-index: 2; }
+.oda-item:hover > .oda-tirar, .oda-item:focus-within > .oda-tirar, .oda-tirar:focus-visible { display: block; }
