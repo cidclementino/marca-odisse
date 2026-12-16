@@ -10,7 +10,7 @@ Publicado em **https://marca.odisse.com.br** (GitHub Pages). A página inicial m
 |---|---|
 | `odisse.json` | Dados institucionais (nome, descrição, contato, endereço, redes, sites e, em `nomes_canais`, o nome dos canais que a chave não diz), paleta (dez cores), esquemas (as cores por papel), tipografia (os oito estilos do Odisse e os da Hyperendoxa) e núcleos (sigla, descrição, esquema principal e secundário, canais e logos). Textos que se traduzem têm a versão `_en` ao lado |
 | `v1/marca.css` | Cores (`--odisse-<nome>`), esquemas (`data-esquema`), estilos de texto (`data-estilo`) e as fontes Coda e Public Sans. Os valores seguem o `odisse.json`: quando a paleta muda pelo Universo, o mesmo commit reescreve estas linhas |
-| `v1/fontes/` | Coda 800 e Public Sans variável (woff2), carregadas pelo `marca.css`; Public Sans em TTF, para o PDF dos documentos; `hyperendoxa/`, só para as amostras da página inicial |
+| `v1/fontes/` | Coda 800 e Public Sans variável (woff2), carregadas pelo `marca.css`; Public Sans e Coda em TTF, para o PDF dos documentos; `hyperendoxa/`, só para as amostras da página inicial |
 | `logos/` | Logos dos núcleos, em `nucleos[].logos` do `odisse.json`. **Quem manda é a atribuição:** a lista fixa `atribuicoes` (logo principal, logo com avatar, assinatura horizontal, assinatura vertical, avatar) diz quais logos cada núcleo precisa ter, um por atribuição. Para usar um logo, ache a peça pela `atribuicao` e leia o `arquivo`; o endereço não muda quando o desenho é trocado. O `nome` é livre e não serve para achar nada. Nas assinaturas, `data-topo-maiusculas` e `data-altura-maiusculas` dizem onde está a altura das maiúsculas dentro do viewBox. O avatar (Estúdio: a Mão) é a única forma do símbolo de cada núcleo: o quadro é quadrado, com o desenho centrado e respiro em volta (7% no envio pelo Universo). Quem precisa do símbolo numa altura certa aumenta o quadro ou lê a caixa do desenho em `data-caixa`; não se cria outro arquivo. Peça nova nasce em `logos/odisse-<núcleo>-<atribuição>.svg` |
 | `v1/documentos/` | Folhas A4 da marca (Coluna e Ficha), montadas a partir do conteúdo que cada ferramenta manda. Ver "Documentos" abaixo |
 | `favicon/` | Conjunto de favicons. O `favicon.svg` é refeito pelo Universo quando o avatar do Estúdio ou a paleta muda; os PNG e o `.ico` saem dele (`.github/workflows/favicon.yml`) |
@@ -67,14 +67,14 @@ Estilos de texto: `titulo-pagina`, `titulo-secao`, `subtitulo`, `introducao`, `c
 </script>
 ```
 
-O desenho mora aqui; o conteúdo, em cada ferramenta (o Universo guarda cartas, ofícios, declarações e memorandos; o vendas e o Projetos vão usar a mesma folha). O formato de `doc` está no topo do `documentos.js`:
+O desenho mora aqui; o conteúdo, em cada ferramenta (cartas, ofícios, declarações, memorandos, propostas, contratos, balanços e materiais do PGT, todos no Universo). O formato de `doc` está no topo do `documentos.js`:
 
-- **Coluna** (comunicados): Mão no topo, logotipo ODISSE na coluna esquerda com o topo das maiúsculas na linha do topo do corpo, endereço e contatos embaixo; campos e texto na coluna direita; paginação no pé da coluna esquerda.
-- **Ficha**: assinatura horizontal no topo, tabela de campos fechada (o primeiro campo ocupa o espaço livre; os largos viram uma linha inteira), corpo ou quadrícula de pontos de 5 mm, rodapé com contatos e a Mão.
-- Seis pontos laterais (três de cada lado, na meia-margem), como no site e nos posts.
+- **Padrão**: todos os documentos de texto, do ofício ao contrato, e a folha em branco. Assinatura vertical no topo; na base, a Mão, endereço e contatos num bloco só e, com mais de uma página, o contador à direita. A identificação não tem rótulos e segue uma ordem: interlocutor (abre a coluna do texto) e, na lateral, assunto, referência, local, data e validade, tipo e código. Item vazio não aparece. Nas páginas seguintes, a lateral traz só o código.
+- **Estilos de texto** da padrão: Subtítulo, Corpo, Apoio e Rótulo, lidos do `odisse.json` na menor medida. O assunto usa **Doc_título**, variante do Título de seção para o A4 (Coda 18/24), definida no `documentos.css`.
+- **Ficha**: assinatura horizontal no topo, tabela de campos fechada (o primeiro campo ocupa o espaço livre; os largos viram uma linha inteira), corpo ou quadrícula de pontos de 5 mm, contatos e a Mão na base; seis pontos laterais.
 - Texto longo continua em novas folhas: quebra entre parágrafos e, se preciso, dentro do parágrafo.
-- **Blocos** (`doc.blocos`): seção, parágrafo (com opção negrito), lista (travessão ou numerada), tabela (alinhamento e largura por coluna, linha de total), cláusula (número, título, parágrafos e itens) e nota. A tabela quebra entre linhas e repete o cabeçalho; título de seção e de cláusula não ficam sozinhos no pé.
-- Os modelos são vistos e conferidos no Universo, em Biblioteca › Documentos; este site não mostra os documentos.
+- **Blocos** (`doc.blocos`): seção, parágrafo (com opção negrito), lista (travessão ou numerada), tabela (alinhamento e largura por coluna, linha de total), cláusula (número, título, parágrafos e itens) e nota. A tabela quebra entre linhas e repete o cabeçalho; título de seção e de cláusula não ficam sozinhos na base, e a assinatura leva o último parágrafo com ela.
+- Os modelos são vistos e conferidos no Universo, em Biblioteca › Modelos de documentos; este site não mostra os documentos.
 - Folha de 794 × 1123 px (A4 a 96 px/pol). Na impressão, `@page { size: A4; margin: 0 }`.
 
 ## Regras

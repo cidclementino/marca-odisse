@@ -1,6 +1,6 @@
 /*
   Documentos Odisse — v1
-  Folhas A4 da marca: Coluna (comunicados) e Ficha (fichas, levantamentos, cartas com tabela de campos).
+  Folhas A4 da marca: a padrão (todos os documentos de texto) e a Ficha (fichas e levantamentos).
   O desenho fica aqui e em documentos.js; o conteúdo vem de cada ferramenta.
 
   Uso:  <link rel="stylesheet" href="https://marca.odisse.com.br/v1/documentos/documentos.css">
@@ -35,12 +35,6 @@
 /* rótulo dos campos: maiúsculas pequenas */
 .odd-rotulo { font-size: 10px; line-height: 12px; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; margin-bottom: 3px; }
 .odd-valor { white-space: pre-line; overflow-wrap: anywhere; }
-
-/* campos da Coluna: duas colunas (220 | 234) e linhas largas embaixo */
-.odd-campos-coluna { display: grid; grid-template-columns: 220px 234px; column-gap: 20px; row-gap: 24px; }
-.odd-campos-coluna .odd-pilha { display: flex; flex-direction: column; gap: 12px; }
-.odd-campos-coluna .odd-largo { grid-column: 1 / -1; }
-.odd-campos-coluna .odd-largo .odd-valor { font-weight: 700; }
 
 /* tabela da Ficha: caixa fechada, campos que quebram linha */
 .odd-tabela { display: grid; border: 1px solid var(--texto); font-size: 12px; line-height: 17px; }
@@ -90,6 +84,43 @@
 .odd-pontos { position: absolute;
   background-image: radial-gradient(circle, var(--texto) 1.4px, transparent 1.6px),
                     radial-gradient(circle, var(--texto-secundario) .8px, transparent 1px); }
+
+/* ---- folha padrão ----
+   Os estilos de texto são os da marca: documentos.js lê cada um do odisse.json, na menor medida (a folha não muda com a
+   tela), e os entrega em --doc-subtitulo, --doc-corpo, --doc-apoio e --doc-rotulo.
+   Doc_título é a variante do Título de seção para o A4, como o Pub_título das publicações: mesma Coda, menor e com a
+   entrelinha do corpo, para as linhas do título casarem com as do texto e os acentos não encostarem. */
+.odd-padrao { --doc-titulo: 800 18px/24px var(--odisse-fonte-titulo); }
+.odd-padrao .odd-doc-titulo { margin: 0; font: var(--doc-titulo); text-transform: uppercase; overflow-wrap: break-word; }
+.odd-padrao .odd-apoio { font: var(--doc-apoio); color: var(--texto-secundario); white-space: pre-line; }
+.odd-padrao .odd-lateral { display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; }
+.odd-padrao .odd-lateral > .odd-apoio:first-child { margin-top: 3px; } /* na linha de base do texto ao lado */
+
+/* distâncias: uma linha entre parágrafos; o que pertence ao bloco de cima fica mais perto dele */
+.odd-padrao .odd-corpo { gap: 0; font: var(--doc-corpo); }
+.odd-padrao .odd-corpo > * + * { margin-top: 24px; }
+.odd-padrao .odd-corpo > * + .odd-secao { margin-top: 36px; }
+.odd-padrao .odd-corpo > * + .odd-tab, .odd-padrao .odd-corpo > * + .odd-nota { margin-top: 12px; }
+.odd-padrao .odd-corpo > .odd-secao + *, .odd-padrao .odd-corpo > * + .odd-item { margin-top: 8px; }
+.odd-padrao .odd-corpo > .odd-secao + .odd-tab { margin-top: 12px; }
+.odd-padrao .odd-corpo > .odd-negrito + .odd-tab { margin-top: 4px; }
+.odd-padrao .odd-corpo > .odd-negrito + .odd-clausula { margin-top: 8px; }
+.odd-padrao .odd-corpo > .odd-item + .odd-item, .odd-padrao .odd-corpo > .odd-clausula + p:not(.odd-item) { margin-top: 0; }
+.odd-padrao .odd-corpo .odd-linhas { white-space: pre-line; }
+.odd-padrao .odd-corpo .odd-secao { font: var(--doc-subtitulo); margin-bottom: 0; }
+.odd-padrao .odd-corpo .odd-clausula { font: var(--doc-corpo); font-weight: 700; margin-bottom: 0; }
+.odd-padrao .odd-corpo .odd-item { padding-left: 20px; }
+.odd-padrao .odd-corpo .odd-nota { font: var(--doc-apoio); color: var(--texto-secundario); }
+.odd-padrao .odd-corpo .odd-tab { font: var(--doc-apoio); font-variant-numeric: tabular-nums; }
+.odd-padrao .odd-corpo .odd-tab th { font: var(--doc-rotulo); color: var(--texto-secundario); letter-spacing: .04em; padding: 7px 8px; }
+.odd-padrao .odd-corpo .odd-tab td { padding: 7px 8px; border-bottom-color: var(--contorno); }
+.odd-padrao .odd-corpo .odd-tab :is(th, td):first-child { padding-left: 0; }
+.odd-padrao .odd-corpo .odd-tab :is(th, td):last-child { padding-right: 0; }
+.odd-padrao .odd-corpo .odd-tab tr:has(+ tr.odd-total) td { border-bottom-color: var(--texto); }
+.odd-padrao .odd-corpo .odd-fecho { margin: 0 0 24px; }
+.odd-padrao .odd-corpo .odd-assinaturas { flex-direction: column; gap: 24px; padding-top: 0; }
+.odd-padrao .odd-corpo .odd-rubrica-caixa { font: var(--doc-apoio); line-height: 38px; letter-spacing: 0; text-transform: none; border-radius: 0;
+  opacity: 1; color: var(--texto-secundario); }
 
 /* ---- impressão: só as folhas, uma por página ---- */
 .odd-impressao { display: none; }

@@ -4,30 +4,36 @@
 //   const rec = await recursos();                       // odisse.json + logos (guardados em memória)
 //   const n = await montar(elemento, doc, rec);         // desenha as folhas dentro de `elemento` (precisa estar na página)
 //   await imprimir(doc, rec, 'CA-2026-0001');           // abre a impressão (Salvar como PDF) só com as folhas
-//   MODELOS                                             // folhas disponíveis ({ id, nome, descricao }); PDF direto: pdf.js
+//   PDF direto (texto selecionável): pdf.js
 //
 // O documento (`doc`) diz só o conteúdo; a folha é decidida aqui:
 //   {
-//     modelo: 'coluna' | 'ficha',
-//     miolo: 'texto' | 'vazio' | 'pontos',              // pontos = quadrícula de 5 mm (levantamentos)
-//     codigo: 'CA-2026-0001',                           // aparece nas folhas de continuação
-//     campos: [{ rotulo: 'Para', valor: 'Nome\nCargo' }, { rotulo: 'Assunto', valor: '…', largo: true }],
-//     titulo, saudacao, paragrafos: ['…'], fecho,
+//     modelo: 'padrao' | 'ficha',
+//     miolo: 'texto' | 'vazio' | 'pontos',              // pontos = quadrícula de 5 mm (só na Ficha)
+//     identificacao: { interlocutor, assunto, referencia, local, data, validade, tipo, codigo },   // folha padrão
+//     campos: [{ rotulo: 'Para', valor: 'Nome\nCargo' }, { rotulo: 'Assunto', valor: '…', largo: true }],   // Ficha
+//     codigo: 'CA-2026-0001',                           // Ficha: aparece nas folhas de continuação
+//     titulo, saudacao, paragrafos: ['…'], fecho,       // titulo: só na Ficha (na padrão, é o assunto)
 //     blocos: [ … ],                                    // opcional, depois dos parágrafos (ver abaixo)
 //     assinaturas: [{ nome, cargo, registro, rubrica }], anexos,
 //       rubrica (opcional): endereço da imagem das iniciais, que sai abaixo da identificação; 'caixa' = só o
 //       lugar dela, tracejado (prévia: o PNG entra só na emissão); ausente = nada abaixo.
 //   }
+// Folha padrão: todos os documentos de texto (cartas, propostas, contratos, balanços, folha em branco). A identificação
+// não tem rótulos e segue uma ordem: 1 interlocutor (abre a coluna do texto); na lateral, 2 assunto, 3 referência,
+// 4 local, data e validade, 5 tipo e código. Item vazio não aparece, e o seguinte toma o lugar dele. `data` em
+// AAAA-MM-DD sai como 16/Dezembro/2026; outro texto sai como veio. Nas páginas seguintes, a lateral traz só o código.
+// 'coluna' é o nome antigo da padrão; `campos` sem `identificacao` são classificados pelo rótulo (identificacaoDe).
 // Blocos (todos opcionais; texto simples também vale como parágrafo):
-//   { tipo: 'secao', texto }                            título de seção; não fica sozinho no pé da folha
+//   { tipo: 'secao', texto }                            título de seção; não fica sozinho na base da folha
 //   { tipo: 'paragrafo', texto, negrito }
 //   { tipo: 'lista', itens: ['…'], numerada }           travessão ou 1. 2. 3.; quebra entre itens e dentro deles
 //   { tipo: 'tabela', colunas: [{ titulo, alinhar, largura }], linhas: [['…', '…']], total: ['…'] }
 //       alinhar: 'esquerda' | 'centro' | 'direita'; largura em px (número) ou '30%'; quebra entre linhas,
-//       repete o cabeçalho, nunca deixa o cabeçalho com menos de duas linhas nem o total sozinho
+//       repete o cabeçalho, nunca deixa o cabeçalho com menos de duas linhas nem o total sozinho;
+//       na padrão, tabela de até 10 linhas não se parte
 //   { tipo: 'clausula', numero, titulo, paragrafos: ['…'], itens: ['…'] }   cabeçalho preso ao primeiro parágrafo
 //   { tipo: 'nota', texto }                             texto pequeno (observações, ressalvas)
-// Coluna: o primeiro campo vai à esquerda, os outros empilhados à direita, os largos embaixo.
 // Ficha: o primeiro campo ocupa o espaço livre, os outros têm 132 px; os largos viram uma linha inteira.
 // Texto longo continua em novas folhas (quebra entre parágrafos e, se preciso, dentro do parágrafo).
 //
@@ -38,24 +44,20 @@ const BASE = new URL('../../', import.meta.url).href; // raiz da marca (marca.od
 // ---- medidas (px, folha de 794 × 1123) --------------------------------------
 const L = 794, A = 1123, M = 56, UTIL = L - 2 * M; // 682
 const PONTO_X = [28, 766];
-const CORPO = { fonte: 15, linha: 23 };
-// topo das maiúsculas da primeira linha do corpo, a partir do topo da caixa (Public Sans: caixa 1,175; ascendente 0,95; maiúscula 0,723)
-const TOPO_MAIUSC = (CORPO.linha - CORPO.fonte * 1.175) / 2 + CORPO.fonte * (0.95 - 0.723); // ≈ 6,09
-const COLUNA = { mao: 56, campos: 160, corpo: 360, esq: 168, x: 264, larg: 474, fimCorpo: 1006, pagina: 1039 };
+const PADRAO = { m: 40, logo: 180, topo: 150, lateral: 200, x: 264, larg: 474, fim: 960, base: 37, mao: 73 };
 const FICHA = { assinatura: 330, respiro: 48, entre: 42 };
 
 // ---- recursos -----------------------------------------------------------------
 let cache = null;
 export async function recursos(base = BASE) {
   if (cache) return cache;
-  const texto = (c) => fetch(base + c).then((r) => { if (!r.ok) throw new Error(`marca: ${c} (${r.status})`); return r.text(); });
-  const [marca, logotipo, assinatura, mao] = await Promise.all([
-    fetch(base + 'odisse.json').then((r) => r.json()),
-    texto('logos/odisse-estudio-01.svg'),
-    texto('logos/odisse-estudio-04.svg'),
-    texto('logos/odisse-estudio-02.svg'),
-  ]);
-  cache = { marca, logotipo: limparSvg(logotipo), assinatura: limparSvg(assinatura), mao: limparSvg(mao) };
+  const ler = (c) => fetch(base + c).then((r) => { if (!r.ok) throw new Error(`marca: ${c} (${r.status})`); return r; });
+  const marca = await (await ler('odisse.json')).json();
+  // os logos são achados pela atribuição, nunca pelo nome
+  const logos = marca.nucleos.find((n) => n.marca_mae).logos;
+  const logo = async (atribuicao) => limparSvg(await (await ler(logos.find((l) => l.atribuicao === atribuicao).arquivo)).text());
+  const [vertical, horizontal, mao] = await Promise.all(['assinatura_vertical', 'assinatura_horizontal', 'avatar'].map(logo));
+  cache = { marca, vertical, assinatura: horizontal, mao };
   return cache;
 }
 
@@ -95,10 +97,6 @@ function medidas(no) {
 }
 // o quadro posto de modo que o desenho comece em (x, y), na escala k
 const noLugar = (no, { vb, caixa }, x, y, k) => svg(no, x - (caixa[0] - vb[0]) * k, y - (caixa[1] - vb[1]) * k, vb[2] * k, vb[3] * k);
-function logotipo(rec, x, topoMaiusc, larg) {
-  const m = medidas(rec.logotipo), k = larg / m.caixa[2];
-  return { no: noLugar(rec.logotipo, m, x, topoMaiusc, k), base: topoMaiusc + m.caixa[3] * k };
-}
 function mao(rec, x, y, alt) {
   const m = medidas(rec.mao);
   return noLugar(rec.mao, m, x, y, alt / m.caixa[3]);
@@ -126,46 +124,59 @@ const campoHtml = (c) => `<div class="odd-rotulo">${esc(c.rotulo)}</div><div cla
 // as folhas usam o esquema Branco da marca: fundo, texto e texto secundário vêm dele
 const novaFolha = () => { const f = el('div', 'odd-folha'); f.dataset.esquema = 'branco'; return f; };
 
-// ---- folhas -------------------------------------------------------------------
-function folhaColuna(rec, doc, primeira) {
-  const f = novaFolha();
-  pontos(f, [COLUNA.mao + 28, A / 2, COLUNA.pagina]);
-  f.append(mao(rec, M, COLUNA.mao, 56));
-  let topoCorpo = COLUNA.campos;
-  if (primeira) {
-    const topoLogo = COLUNA.corpo + TOPO_MAIUSC;
-    const lg = logotipo(rec, M, topoLogo, COLUNA.esq);
-    f.append(lg.no);
-    f._logo = lg.no;
-    const d = dados(rec);
-    f._endereco = el('div', 'odd-abs odd-pequeno', { left: px(M), top: px(Math.round(lg.base + 24)), width: '200px' },
-      esc(d.endereco.join('\n')).replace(/\n/g, '<br>') + '<div style="height:17px"></div>' + esc(d.contato.join('\n')).replace(/\n/g, '<br>'));
-    f.append(f._endereco);
-    const campos = doc.campos || [];
-    if (campos.length) {
-      const curtos = campos.filter((c) => !c.largo), largos = campos.filter((c) => c.largo);
-      const g = el('div', 'odd-abs odd-pequeno odd-campos-coluna', { left: px(COLUNA.x), top: px(COLUNA.campos), width: px(COLUNA.larg) });
-      if (curtos[0]) g.append(el('div', '', {}, campoHtml(curtos[0])));
-      if (curtos.length > 1) {
-        const p = el('div', 'odd-pilha');
-        curtos.slice(1).forEach((c) => p.append(el('div', '', {}, campoHtml(c))));
-        g.append(p);
-      }
-      largos.forEach((c) => g.append(el('div', 'odd-largo', {}, campoHtml(c))));
-      f._campos = g;
-      f.append(g);
-    }
-    topoCorpo = COLUNA.corpo;
+// Estilos de texto da folha padrão: os da marca (odisse.json), na menor medida de cada um, porque a folha não muda com
+// a tela. O título é a exceção: Doc_título, variante do Título de seção para a proporção do A4 (documentos.css).
+function estilosDaMarca(folha, rec) {
+  const t = rec.marca.tipografia?.find((x) => x.id === 'odisse');
+  for (const e of t?.estilos || []) {
+    if (!['subtitulo', 'corpo', 'apoio', 'rotulo'].includes(e.id)) continue;
+    folha.style.setProperty(`--doc-${e.id}`, `${e.peso} ${e.corpo[0]}px/${e.entrelinha / 100} '${e.fonte}', Arial, sans-serif`);
   }
-  const corpo = el('div', 'odd-corpo', { left: px(COLUNA.x), width: px(COLUNA.larg), top: px(topoCorpo), height: px(COLUNA.fimCorpo - topoCorpo) });
-  f._corpo = corpo;
-  if (doc.miolo === 'texto') f.append(corpo);
+}
+
+// ---- identificação (folha padrão) -------------------------------------------------
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const dataDaFolha = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${+m[3]}/${MESES[m[2] - 1]}/${m[1]}` : d || ''; };
+const ROTULO_ITEM = { para: 'interlocutor', cliente: 'interlocutor', contratante: 'interlocutor', assunto: 'assunto', 'referência': 'referencia',
+  projeto: 'referencia', proposta: 'referencia', data: 'data', validade: 'validade', 'nº': 'codigo' };
+// campos com rótulo (documentos no formato antigo e materiais do PGT) → identificação; rótulo sem lugar vai à referência
+function identificacaoDe(doc) {
+  if (doc.identificacao) return doc.identificacao;
+  const d = { codigo: doc.codigo || '' }, refs = [];
+  for (const c of doc.campos || []) {
+    const v = String(c.valor ?? '').trim(), item = ROTULO_ITEM[String(c.rotulo || '').trim().toLowerCase()];
+    if (!v) continue;
+    if (!item) refs.push(`${c.rotulo}: ${v}`);
+    else if (item === 'referencia') refs.push(v);
+    else if (!d[item]) d[item] = v;
+  }
+  return { ...d, assunto: doc.titulo || d.assunto || '', referencia: refs.join('\n') };
+}
+
+// ---- folhas -------------------------------------------------------------------
+function folhaPadrao(rec, doc, primeira) {
+  const P = PADRAO, f = novaFolha();
+  f.classList.add('odd-padrao');
+  estilosDaMarca(f, rec);
+  const mv = medidas(rec.vertical);
+  f.append(noLugar(rec.vertical, mv, P.m, P.m, P.logo / mv.caixa[2]));
+  f.append(mao(rec, P.m, A - P.m - P.mao, P.mao));
+  const o = rec.marca, e = o.endereco || {}, c = o.contato || {};
+  const cidade = [e.bairro, [e.cidade, e.uf].filter(Boolean).join(' – ')].filter(Boolean).join(', ');
+  f.append(el('div', 'odd-abs odd-apoio', { left: px(P.x), bottom: px(P.base) },
+    [e.logradouro, [cidade, e.cep && `CEP ${e.cep}`].filter(Boolean).join('. '), c.telefone, c.email].filter(Boolean).map(esc).join('<br>')));
+  if (doc.miolo !== 'vazio') {
+    const d = identificacaoDe(doc);
+    const itens = (primeira ? [d.referencia, [d.local, dataDaFolha(d.data), d.validade], [d.tipo, d.codigo]] : [d.codigo])
+      .map((x) => [x].flat().filter(Boolean).join('\n')).filter(Boolean);
+    const lat = el('div', 'odd-abs odd-lateral', { left: px(P.m), top: px(P.topo), width: px(P.lateral) });
+    if (primeira && d.assunto) lat.append(el('h1', 'odd-doc-titulo', {}, esc(d.assunto)));
+    for (const t of itens) lat.append(el('div', 'odd-apoio', {}, esc(t)));
+    f._corpo = el('div', 'odd-corpo', { left: px(P.x), width: px(P.larg), top: px(P.topo), height: px(P.fim - P.topo) });
+    f.append(lat, f._corpo);
+  }
   f._numerar = (n, total) => {
-    const linhas = [];
-    if (n > 1 && doc.codigo) linhas.push(esc(doc.codigo));
-    if (doc.miolo === 'texto' || total > 1) linhas.push(`Página ${n} de ${total}`);
-    if (!linhas.length) return;
-    f.append(el('div', 'odd-abs odd-pequeno', { left: px(M), top: px(COLUNA.pagina + 8.5 - 17 * linhas.length), width: '180px' }, linhas.join('<br>')));
+    if (total > 1) f.append(el('div', 'odd-abs odd-apoio', { right: px(L - P.x - P.larg), bottom: px(P.base), textAlign: 'right' }, `Página ${n} de ${total}`));
   };
   return f;
 }
@@ -174,10 +185,10 @@ function folhaFicha(rec, doc, primeira) {
   const f = novaFolha();
   const as = assinaturaH(rec, M, M, FICHA.assinatura);
   f.append(as.no);
-  const meio = M + as.alturaMaiusc / 2, pe = A - meio;
-  pontos(f, [meio, A / 2, pe]);
+  const meio = M + as.alturaMaiusc / 2, baixo = A - meio;
+  pontos(f, [meio, A / 2, baixo]);
   // rodapé centrado no ponto de baixo
-  const d = dados(rec), rt = pe - 17;
+  const d = dados(rec), rt = baixo - 17;
   f.append(el('div', 'odd-filete', { left: px(M), top: px(Math.round(rt - 16)), width: px(UTIL) }));
   const o = rec.marca;
   f.append(el('div', 'odd-abs odd-pequeno', { left: px(M), top: px(rt), width: '220px' }, `${esc(o.nome)}<br>${esc(site(o.sites?.institucional))}`));
@@ -223,20 +234,28 @@ function folhaFicha(rec, doc, primeira) {
 // ---- texto em blocos ------------------------------------------------------------
 // Cada bloco do documento vira uma ou mais "unidades" de paginação:
 //   { texto, cls, marca }        texto que pode quebrar entre palavras (parágrafo, item de lista, nota)
-//   { html, inteiro, comProximo } peça que não quebra (títulos, assinaturas); comProximo = não fica sozinha no pé
+//   { html, inteiro, comProximo } peça que não quebra (títulos, assinaturas); comProximo = não fica sozinha na base
 //   { tabela, linhas }           tabela: quebra entre linhas e repete o cabeçalho na folha seguinte
-function blocos(doc) {
+function blocos(doc, padrao) {
   const b = [];
-  if (doc.titulo) b.push({ html: `<h1 class="odd-titulo">${esc(doc.titulo)}</h1>`, inteiro: true, comProximo: true });
+  if (padrao) { const d = identificacaoDe(doc); if (d.interlocutor) b.push({ texto: String(d.interlocutor).trim(), cls: 'odd-linhas' }); }
+  else if (doc.titulo) b.push({ html: `<h1 class="odd-titulo">${esc(doc.titulo)}</h1>`, inteiro: true, comProximo: true });
   if (doc.saudacao) b.push({ texto: doc.saudacao });
   for (const p of doc.paragrafos || []) if (String(p).trim()) b.push({ texto: String(p).trim() });
   for (const x of doc.blocos || []) b.push(...unidades(x));
   const ass = (doc.assinaturas || []).filter((a) => a && (a.nome || a.cargo));
   if (doc.fecho || ass.length) {
-    b.push({ inteiro: true, html: (doc.fecho ? `<p class="odd-fecho">${esc(doc.fecho)}</p>` : '') +
-      (ass.length ? `<div class="odd-assinaturas">${ass.map((a) => `<div>${a.nome ? `<b>${esc(a.nome)}</b><br>` : ''}${[a.cargo, a.registro].filter(Boolean).map(esc).join(' · ')}${rubrica(a)}</div>`).join('')}</div>` : '') });
+    const nome = (n) => (!n ? '' : padrao ? `${esc(n)}<br>` : `<b>${esc(n)}</b><br>`);
+    const html = (doc.fecho ? `<p class="odd-fecho">${esc(doc.fecho)}</p>` : '') +
+      (ass.length ? `<div class="odd-assinaturas">${ass.map((a) => `<div>${nome(a.nome)}${[a.cargo, a.registro].filter(Boolean).map(esc).join(padrao ? ' — ' : ' · ')}${rubrica(a)}</div>`).join('')}</div>` : '');
+    b.push({ inteiro: true, assinatura: true, html: padrao ? `<div class="odd-final">${html}</div>` : html });
   }
-  if (doc.anexos) b.push({ inteiro: true, html: `<div class="odd-anexos"><b>Anexos</b>\n${esc(doc.anexos)}</div>` });
+  if (doc.anexos) {
+    if (padrao) b.push({ texto: `Anexos: ${String(doc.anexos).split('\n').map((x) => x.trim()).filter(Boolean).join(', ')}`, cls: 'odd-nota' });
+    else b.push({ inteiro: true, html: `<div class="odd-anexos"><b>Anexos</b>\n${esc(doc.anexos)}</div>` });
+  }
+  // na padrão, a linha em negrito apresenta o que vem depois: não fica sozinha na base da folha
+  if (padrao) for (const x of b) if (x.cls === 'odd-negrito') x.comProximo = true;
   return b;
 }
 const limpo = (t) => String(t ?? '').trim();
@@ -317,32 +336,38 @@ const noDe = (bl) => {
 };
 const transborda = (c) => c.scrollHeight > c.clientHeight + 0.5;
 
+// a assinatura não vai sozinha para a folha seguinte: leva o último parágrafo e, se houver, o título dele
+function levarParagrafo(de, para) {
+  const p = de.lastElementChild;
+  if (!p || p.tagName !== 'P' || p.classList.contains('odd-continua') || de.childElementCount < 3) return;
+  para.prepend(p);
+  while (/^H[23]$/.test(de.lastElementChild?.tagName) && de.childElementCount > 1) para.prepend(de.lastElementChild);
+}
+
+// o que apresenta uma tabela (título, linha em negrito, frase que termina em dois-pontos) vai com ela
+const TABELA_INTEIRA = 10; // linhas
+function levarApresentacao(de, para) {
+  const apresenta = (n) => n && (/^H[23]$/.test(n.tagName) || n.classList.contains('odd-negrito') || (n.tagName === 'P' && /:$/.test(n.textContent.trim())));
+  while (apresenta(de.lastElementChild) && !de.lastElementChild.classList.contains('odd-continua') && de.childElementCount > 1) para.prepend(de.lastElementChild);
+}
+
 // ---- montar ---------------------------------------------------------------------
 export async function montar(alvo, doc, rec) {
   rec = rec || await recursos();
   if (document.fonts) {
-    await Promise.all(['400 15px "Public Sans"', '700 15px "Public Sans"', '700 10px "Public Sans"'].map((f) => document.fonts.load(f).catch(() => {})));
+    await Promise.all(['400 15px "Public Sans"', '700 15px "Public Sans"', '800 18px Coda'].map((f) => document.fonts.load(f).catch(() => {})));
   }
   alvo.replaceChildren();
+  const padrao = doc.modelo !== 'ficha'; // 'coluna' é o nome antigo da padrão
   const nova = (primeira) => {
-    const f = (doc.modelo === 'ficha' ? folhaFicha : folhaColuna)(rec, doc, primeira);
+    const f = (padrao ? folhaPadrao : folhaFicha)(rec, doc, primeira);
     alvo.append(f);
     if (f._ajustar) f._ajustar();
-    // Coluna: campos altos empurram o corpo para baixo
-    if (primeira && f._campos && f._corpo) {
-      const fimCampos = COLUNA.campos + f._campos.offsetHeight + 40;
-      if (fimCampos > COLUNA.corpo) {
-        // o logotipo desce junto: o topo do ODISSE continua na linha do topo do corpo
-        const desce = fimCampos - COLUNA.corpo;
-        Object.assign(f._corpo.style, { top: px(fimCampos), height: px(COLUNA.fimCorpo - fimCampos) });
-        for (const no of [f._logo, f._endereco]) no.style.top = px(parseFloat(no.style.top) + desce);
-      }
-    }
     return f;
   };
   const folhas = [nova(true)];
   if (doc.miolo === 'texto') {
-    const fila = blocos(doc);
+    const fila = blocos(doc, padrao);
     let corpo = folhas[0]._corpo;
     while (fila.length) {
       const bl = fila.shift();
@@ -355,11 +380,19 @@ export async function montar(alvo, doc, rec) {
           if (transborda(corpo)) { tr.remove(); break; }
         }
         if (k === bl.linhas.length) continue;
-        if (k < Math.min(2, bl.linhas.length) && corpo.childElementCount > 1) { tb.remove(); fila.unshift(bl); corpo = proxima(); continue; }
+        // na padrão, tabela curta não se parte: vai inteira, com o que a apresenta
+        const inteira = padrao && !bl.partida && bl.linhas.length <= TABELA_INTEIRA;
+        if ((inteira || k < Math.min(2, bl.linhas.length)) && corpo.childElementCount > 1) {
+          tb.remove(); fila.unshift({ ...bl, partida: true });
+          const antes = corpo;
+          corpo = proxima();
+          if (padrao) levarApresentacao(antes, corpo);
+          continue;
+        }
         if (k === 0) { linhaDe(tb, bl.linhas[0]); k = 1; } // nem numa folha vazia cabe: vai assim mesmo
-        // o total não vai sozinho para a folha seguinte
-        if (bl.linhas.length - k === 1 && bl.linhas[k].total && k > 1) { tb.tBodies[0].lastChild.remove(); k--; }
-        fila.unshift({ ...bl, linhas: bl.linhas.slice(k) });
+        // a última linha (o total, por exemplo) não vai sozinha para a folha seguinte
+        if (bl.linhas.length - k === 1 && (padrao || bl.linhas[k].total) && k > 1) { tb.tBodies[0].lastChild.remove(); k--; }
+        fila.unshift({ ...bl, partida: true, linhas: bl.linhas.slice(k) });
         corpo = proxima();
         continue;
       }
@@ -396,7 +429,9 @@ export async function montar(alvo, doc, rec) {
         fila.unshift(bl);
       }
       if (corpo.childElementCount === 0) { corpo.append(noDe(fila.shift())); } // nem numa folha vazia cabe: vai assim mesmo
+      const antes = corpo;
       corpo = proxima();
+      if (padrao && bl.assinatura) levarParagrafo(antes, corpo);
     }
     function proxima() { const f = nova(false); folhas.push(f); return f._corpo; }
     // última folha vazia (sobrou só quebra): tira
@@ -432,11 +467,4 @@ export async function imprimir(doc, rec, nomeArquivo) {
   }
 }
 
-export const MEDIDAS = { L, A, M, UTIL, COLUNA, FICHA, CORPO };
-
-// Modelos de folha que um documento de texto pode usar. As ferramentas listam daqui (a proposta, por ex.,
-// deixa escolher na prévia): modelo novo entra nesta lista e aparece em todas, sem mexer nelas.
-export const MODELOS = [
-  { id: 'coluna', nome: 'Coluna', descricao: 'Logotipo na coluna da esquerda; campos e texto à direita' },
-  { id: 'ficha', nome: 'Ficha', descricao: 'Assinatura no topo e tabela de campos fechada' },
-];
+export const MEDIDAS = { L, A, M, UTIL, PADRAO, FICHA };
