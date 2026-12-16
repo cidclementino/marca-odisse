@@ -53,7 +53,7 @@ export async function recursos(base = BASE) {
     fetch(base + 'odisse.json').then((r) => r.json()),
     texto('logos/odisse-estudio-01.svg'),
     texto('logos/odisse-estudio-04.svg'),
-    texto('selos/odisse-estudio.svg'),
+    texto('logos/odisse-estudio-02.svg'),
   ]);
   cache = { marca, logotipo: limparSvg(logotipo), assinatura: limparSvg(assinatura), mao: limparSvg(mao) };
   return cache;

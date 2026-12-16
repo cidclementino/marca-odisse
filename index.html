@@ -56,7 +56,8 @@
   .uso { flex: 1 1 460px; min-width: 0; position: sticky; top: 24px; }
   .amostra { background: var(--fundo); color: var(--texto); border-radius: 12px; padding: 32px; box-shadow: inset 0 0 0 1px var(--contorno); display: flex; flex-direction: column; gap: 24px; }
   .amostra .topo { display: flex; justify-content: space-between; align-items: center; }
-  .amostra .topo svg { height: 48px; width: 29px; display: block; }
+  /* o avatar é quadrado, com respiro em volta: cresce para a mão ficar com 46 px, e as margens negativas descontam o respiro */
+  .amostra .topo svg { height: 54px; width: 54px; margin: -3px -13px -3px 0; display: block; }
   .amostra .acento { align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: var(--acento); color: var(--sobre-acento); }
   .amostra .contorno { border-top: 2px solid var(--contorno); padding-top: 10px; }
   .amostra .superficie { background: var(--superficie); border-radius: 8px; padding: 20px; }
@@ -107,14 +108,13 @@
   .bt { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 24px; border: 1px solid var(--acento); background: var(--acento); color: var(--sobre-acento); }
   .bt.contorno { background: transparent; border-color: var(--texto); color: var(--texto); }
 
-  /* Logos, selos e favicon */
+  /* Logos e favicon */
   .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 32px 20px; }
   .peca h3 { margin-bottom: 16px; }
   .quadro { aspect-ratio: 1; border-radius: 8px; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--contorno); }
   .quadro img, .quadro svg { width: 100%; height: 100%; display: block; object-fit: contain; }
   .quadro[data-esquema] { background: var(--fundo); color: var(--texto); }
   .quadro.mono { padding: 24px; }
-  .quadro.selo { padding: 40px; }
   .peca .pe { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
   .peca .pe a { color: var(--texto-secundario); }
   .peca p { margin-top: 4px; color: var(--texto-secundario); }
@@ -147,7 +147,7 @@
     <h1 id="logo-topo" role="img" aria-label="Marca Odisse"></h1>
     <nav aria-label="Seções">
       <a href="#cores">Cores</a><a href="#esquemas">Esquemas</a><a href="#tipografia">Tipografia</a><a href="#botoes">Botões</a><a href="#logos">Logos</a>
-      <a href="#selos">Selos</a><a href="#favicon">Favicon</a><a href="#dados">Dados</a><a href="#uso">Como usar</a>
+      <a href="#favicon">Favicon</a><a href="#dados">Dados</a><a href="#uso">Como usar</a>
     </nav>
   </header>
 
@@ -213,12 +213,6 @@
     <div id="lista-logos"></div>
   </section>
 
-  <section id="selos">
-    <h2 data-estilo="titulo-secao">Selos</h2>
-    <p class="intro" data-estilo="introducao">Um por núcleo, sempre em uma cor: a do texto do esquema em uso.</p>
-    <div class="bloco grade" id="lista-selos"></div>
-  </section>
-
   <section id="favicon">
     <h2 data-estilo="titulo-secao">Favicon</h2>
     <p class="intro" data-estilo="introducao">A mão em Branco sobre Azul, nos tamanhos em que aparece.</p>
@@ -268,7 +262,7 @@ border-radius: var(--odisse-raio-botao);</pre></div>
 <div class="aviso" id="aviso" role="status" data-estilo="apoio"></div>
 
 <script>
-// Tudo vem do odisse.json: paleta, esquemas, tipografia, núcleos, logos e selos.
+// Tudo vem do odisse.json: paleta, esquemas, tipografia, núcleos e logos.
 // O Universo edita esse arquivo; esta página só mostra.
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -334,10 +328,10 @@ function tipografia(d) {
   }).join('')}</div>`).join('');
 }
 
-function peca(arquivo, nome, { mono, selo, uso, esquema } = {}) {
+function peca(arquivo, nome, { mono, esquema } = {}) {
   const el = document.createElement('div'); el.className = 'peca';
-  el.innerHTML = `<div class="quadro${mono ? ' mono' : ''}${selo ? ' selo' : ''}"${esquema ? ` data-esquema="${esc(esquema)}"` : ''}${mono ? ` role="img" aria-label="${esc(nome)}"` : ''}>${mono ? '' : `<img src="${esc(arquivo)}" alt="${esc(nome)}" loading="lazy">`}</div>
-    <div class="pe" data-estilo="${selo ? 'corpo' : 'apoio'}"><span>${selo ? `<b>${esc(nome)}</b>` : esc(nome)}</span><a href="${esc(arquivo)}" download data-estilo="apoio" aria-label="Baixar ${esc(nome)}">Baixar</a></div>${uso ? `<p data-estilo="apoio">${esc(uso)}</p>` : ''}`;
+  el.innerHTML = `<div class="quadro${mono ? ' mono' : ''}"${esquema ? ` data-esquema="${esc(esquema)}"` : ''}${mono ? ` role="img" aria-label="${esc(nome)}"` : ''}>${mono ? '' : `<img src="${esc(arquivo)}" alt="${esc(nome)}" loading="lazy">`}</div>
+    <div class="pe" data-estilo="apoio"><span>${esc(nome)}</span><a href="${esc(arquivo)}" download data-estilo="apoio" aria-label="Baixar ${esc(nome)}">Baixar</a></div>`;
   if (mono) texto(arquivo).then((svg) => { el.querySelector('.quadro').innerHTML = svg; });
   return el;
 }
@@ -359,7 +353,6 @@ function pecas(d) {
     if (fila.length === 1) b.innerHTML = titulo(curto(fila[0]));
     b.append(g); $('lista-logos').append(b);
   });
-  d.nucleos.forEach((n) => n.selo && $('lista-selos').append(peca(n.selo.arquivo, n.selo.nome, { mono: true, selo: true, esquema: principal(n), uso: n.nome.replace(/^Odisse /, '') })));
 }
 
 function dados(d) {
@@ -380,7 +373,7 @@ function dados(d) {
 
 $('raio').textContent = getComputedStyle(document.documentElement).getPropertyValue('--odisse-raio-botao').trim().replace('px', ' px');
 texto('logos/odisse-estudio-01.svg').then((s) => { $('logo-topo').innerHTML = s; });
-texto('selos/odisse-estudio.svg').then((s) => { $('mao-amostra').innerHTML = s; });
+texto('logos/odisse-estudio-02.svg').then((s) => { $('mao-amostra').innerHTML = s; });
 fetch('odisse.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
   cores(d); esquemas(d); tipografia(d); pecas(d); dados(d);
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();

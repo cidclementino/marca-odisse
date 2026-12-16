@@ -46,7 +46,7 @@
     },
     {
       "id": "completo",
-      "nome": "Logo com selo",
+      "nome": "Logo com avatar",
       "uso": ""
     },
     {
@@ -62,12 +62,7 @@
     {
       "id": "avatar",
       "nome": "Avatar",
-      "uso": "Foto de perfil nas redes"
-    },
-    {
-      "id": "selo",
-      "nome": "Selo",
-      "uso": "Favicon, posts e marcações"
+      "uso": "Foto de perfil nas redes, favicon, posts e marcações"
     }
   ],
   "nucleos": [
@@ -84,10 +79,6 @@
       },
       "sites": [],
       "redes": [],
-      "selo": {
-        "nome": "Mão",
-        "arquivo": "selos/odisse-estudio.svg"
-      },
       "logos": [
         {
           "id": "estudio-01",
@@ -140,10 +131,6 @@
         "projetos"
       ],
       "redes": [],
-      "selo": {
-        "nome": "Roda",
-        "arquivo": "selos/odisse-arquitetos.svg"
-      },
       "logos": [
         {
           "id": "arquitetos-01",
@@ -168,10 +155,6 @@
         "objetos"
       ],
       "redes": [],
-      "selo": {
-        "nome": "Flor",
-        "arquivo": "selos/odisse-objetos.svg"
-      },
       "logos": [
         {
           "id": "objetos-01",
@@ -196,10 +179,6 @@
       "redes": [
         "substack"
       ],
-      "selo": {
-        "nome": "Sol",
-        "arquivo": "selos/odisse-elaia.svg"
-      },
       "logos": [
         {
           "id": "elaia-01",

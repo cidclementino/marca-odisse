@@ -1,6 +1,6 @@
 # Marca Odisse
 
-Fonte única da marca do **Odisse, Estúdio de Arquitetura e Design**: logos, selos, favicon, cores, tipografia e dados institucionais. Todos os sites e ferramentas leem daqui, inclusive os públicos (odisse.com.br, projetos, Herma) e o Universo.
+Fonte única da marca do **Odisse, Estúdio de Arquitetura e Design**: logos, favicon, cores, tipografia e dados institucionais. Todos os sites e ferramentas leem daqui, inclusive os públicos (odisse.com.br, projetos, Herma) e o Universo.
 
 Publicado em **https://marca.odisse.com.br** (GitHub Pages). A página inicial mostra tudo e serve de consulta.
 
@@ -8,12 +8,11 @@ Publicado em **https://marca.odisse.com.br** (GitHub Pages). A página inicial m
 
 | Caminho | Conteúdo |
 |---|---|
-| `odisse.json` | Dados institucionais (nome, descrição, contato, endereço, redes, sites), paleta (dez cores), esquemas (as cores por papel), tipografia (os oito estilos do Odisse e os da Hyperendoxa) e núcleos (sigla, descrição, esquema principal e secundário, canais, selo e logos). Textos que se traduzem têm a versão `_en` ao lado |
+| `odisse.json` | Dados institucionais (nome, descrição, contato, endereço, redes, sites), paleta (dez cores), esquemas (as cores por papel), tipografia (os oito estilos do Odisse e os da Hyperendoxa) e núcleos (sigla, descrição, esquema principal e secundário, canais e logos). Textos que se traduzem têm a versão `_en` ao lado |
 | `v1/marca.css` | Cores (`--odisse-<nome>`), esquemas (`data-esquema`), estilos de texto (`data-estilo`) e as fontes Coda e Public Sans. Os valores seguem o `odisse.json`: quando a paleta muda pelo Universo, o mesmo commit reescreve estas linhas |
 | `v1/fontes/` | Coda 800 e Public Sans variável (woff2), carregadas pelo `marca.css`; Public Sans em TTF, para o PDF dos documentos; `hyperendoxa/`, só para as amostras da página inicial |
-| `logos/` | Logos dos núcleos, em `nucleos[].logos` do `odisse.json`. **Quem manda é a atribuição:** a lista fixa `atribuicoes` (logo principal, logo com selo, assinatura horizontal, assinatura vertical, avatar, selo) diz quais logos cada núcleo precisa ter, um por atribuição. Para usar um logo, ache a peça pela `atribuicao` e leia o `arquivo`; o endereço não muda quando o desenho é trocado. O `nome` é livre e não serve para achar nada. Nas assinaturas, `data-topo-maiusculas` e `data-altura-maiusculas` dizem onde está a altura das maiúsculas dentro do viewBox. Peça nova nasce em `logos/odisse-<núcleo>-<atribuição>.svg` |
+| `logos/` | Logos dos núcleos, em `nucleos[].logos` do `odisse.json`. **Quem manda é a atribuição:** a lista fixa `atribuicoes` (logo principal, logo com avatar, assinatura horizontal, assinatura vertical, avatar) diz quais logos cada núcleo precisa ter, um por atribuição. Para usar um logo, ache a peça pela `atribuicao` e leia o `arquivo`; o endereço não muda quando o desenho é trocado. O `nome` é livre e não serve para achar nada. Nas assinaturas, `data-topo-maiusculas` e `data-altura-maiusculas` dizem onde está a altura das maiúsculas dentro do viewBox. O avatar (Estúdio: a Mão) é a única forma do símbolo de cada núcleo: o quadro é quadrado, com o desenho centrado e respiro em volta (7% no envio pelo Universo). Quem precisa do símbolo numa altura certa aumenta o quadro ou lê a caixa do desenho em `data-caixa`; não se cria outro arquivo. Peça nova nasce em `logos/odisse-<núcleo>-<atribuição>.svg` |
 | `v1/documentos/` | Folhas A4 da marca (Coluna e Ficha), montadas a partir do conteúdo que cada ferramenta manda. Ver "Documentos" abaixo |
-| `selos/` | Um selo de uma cor por núcleo, no slot `selos/odisse-<núcleo>.svg` (Estúdio: Mão, também nos posts únicos; Arquitetos: Roda; Objetos: Flor; Elaia: Sol). O nome do selo também se renomeia no Universo; o arquivo não muda |
 | `favicon/` | Conjunto de favicons. O `favicon.svg` é refeito pelo Universo quando o avatar do Estúdio ou a paleta muda; os PNG e o `.ico` saem dele (`.github/workflows/favicon.yml`) |
 
 ## Como usar
@@ -40,7 +39,7 @@ Um site não escolhe cores: escolhe um **esquema** e usa os **papéis**. Trocar 
 | Papel | Variável | Uso |
 |---|---|---|
 | Fundo | `--fundo` | Área dominante |
-| Texto | `--texto` | Títulos, corpo, logos e selos de uma cor |
+| Texto | `--texto` | Títulos, corpo e logos de uma cor |
 | Superfície | `--superficie` | Caixas, painéis e o lugar da imagem que ainda carrega |
 | Acento | `--acento` | Botões e marcações. Não usar em texto pequeno: alguns pares ficam perto de 3:1 |
 | Texto sobre acento | `--sobre-acento` | Dentro do acento |
