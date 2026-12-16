@@ -86,7 +86,7 @@ const px = (n) => `${Math.round(n * 100) / 100}px`;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // texto com **negrito** → HTML; e o corte de um texto em duas partes sem deixar o negrito aberto
 export const rico = (t) => esc(t).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
-function cortar(pedacos, n) {
+export function cortar(pedacos, n) {
   let a = pedacos.slice(0, n).join('').replace(/\s+$/, ''), b = pedacos.slice(n).join('').replace(/^\s+/, '');
   if ((a.match(/\*\*/g) || []).length % 2) { a += '**'; b = '**' + b; }
   return [a, b];

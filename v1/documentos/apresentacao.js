@@ -42,7 +42,10 @@ export function secoes(paginas) {
 }
 
 // ---- peças: cada modelo é uma função que recebe estas e devolve o HTML da página ----
-function pecas(pag, ctx, modo) {
+// g = a grade de quem desenha: k = px por unidade, X e W = começo e largura das colunas, e as listas dos modelos. O Caderno
+// (caderno.js) usa as mesmas peças com a grade dele.
+export function pecas(pag, ctx, modo, g = GRADE) {
+  const { X, W, k: MM, LISTAS, itensDaLista, secoes } = g, mm = (v) => `${Math.round(v * MM * 10) / 10}px`;
   const editar = modo === 'editar', exemplo = modo === 'exemplo';
   const ler = (c) => { const [k, i, f] = c.split('.'); return f ? pag.listas?.[k]?.[i]?.[f] ?? '' : pag.campos?.[c] ?? ''; };
   // texto: chave, estilo (capa, titulo, sub, corpo, apoio, rotulo), texto de apoio; uma: true = uma linha só
@@ -57,10 +60,11 @@ function pecas(pag, ctx, modo) {
   const cx = ({ c, n, l, larg, topo, base, ate, desde, cls = '' }, html) => (html ? `<div class="oda-cx${cls ? ' ' + cls : ''}" style="left:${mm(l ?? X(c))};width:${mm(larg ?? W(n))};${
     topo != null ? `top:${mm(topo)}` : `bottom:${mm(base)}`}"${ate != null ? ` data-ate="${Math.round(ate * MM)}"` : ''}${desde != null ? ` data-desde="${Math.round(desde * MM)}"` : ''}>${html}</div>` : '');
   // fixa: entra inteira e se funde ao papel, sem recorte (desenhos e logos)
-  const foto = (k, l, topo, larg, alt, { fixa = false, cls = '', dados = '' } = {}) => {
+  // solta: sem posição, no meio do texto
+  const foto = (k, l, topo, larg, alt, { fixa = false, cls = '', dados = '', solta = false } = {}) => {
     const f = pag.fotos?.[k], u = f?.arq && ctx.foto ? ctx.foto(f.arq) : '';
     if (!f?.arq && modo === 'final') return '';
-    const pos = `left:${mm(l)};top:${mm(topo)};width:${mm(larg)};height:${mm(alt)}`;
+    const pos = `${solta ? 'position:relative' : `left:${mm(l)};top:${mm(topo)}`};width:${mm(larg)};height:${mm(alt)}`;
     const x = f?.x ?? 50, y = f?.y ?? 50, z = f?.z ?? 1;
     const img = u ? `<img src="${esc(u)}" alt="" data-enquadro class="${fixa ? 'is-inteira is-funde' : f.inteira ? 'is-inteira' : ''}" style="--x:${x}%;--y:${y}%;--z:${z}">` : '';
     return `<div class="oda-foto${f?.arq ? '' : ' is-vazia'}${cls ? ' ' + cls : ''}" style="${pos}"${editar ? ` data-foto="${k}"${fixa ? ' data-fixa' : ''}${dados}` : ''}>${img}</div>`;
@@ -81,7 +85,7 @@ function pecas(pag, ctx, modo) {
   };
   const ss = secoes(ctx.paginas || []), atual = ss.filter((s) => s.pagina <= ctx.n).at(-1);
   // o título aceita quebras de linha; elas valem na capa, e no topo das páginas ele corre numa linha só
-  const tituloCapa = esc(ctx.titulo || (modo === 'final' ? '' : 'Título da apresentação')), titulo = tituloCapa.replace(/\s+/g, ' ');
+  const tituloCapa = esc(ctx.titulo || (modo === 'final' ? '' : g.semTitulo)), titulo = tituloCapa.replace(/\s+/g, ' ');
   // n = colunas do título: 8 quando o topo é só dele e da seção; menos quando há imagem ou painel ao lado
   const topoEsq = (n = 8, claro = true) => cx({ c: 1, n, topo: 10, ate: 20 }, fixo('rotulo', titulo, claro ? 'oda-sec' : ''));
   // ao lado de um painel não há como alargar: se o título do topo passa de uma linha, o da página desce
@@ -127,6 +131,8 @@ export const LISTAS = {
 // os itens de uma lista da página ou, se ela ainda não tem, os do modelo
 export const itensDaLista = (pag, k) => pag.listas?.[k] || (k === 'numeros' && pag.variante === 'b' ? LISTAS[k].itens.slice(0, 4) : LISTAS[k].itens);
 
+const GRADE = { k: MM, X, W, LISTAS, itensDaLista, secoes, semTitulo: 'Título da apresentação' };
+
 // ---- modelos --------------------------------------------------------------------
 const linha = (tt) => `<div class="oda-linha">${tt('rotulo', 'rotulo', 'Rótulo', { uma: true, cls: 'oda-sec' })}${tt('texto', 'corpo', 'Texto')}</div>`;
 const fichaTecnica = (p) => {
@@ -142,7 +148,7 @@ function comparacao(p, n, caixa) {
   const html = l.itens.map((s) => `<div class="oda-grupo oda-item">${s.html.replaceAll('<div class="oda-t oda-rotulo">&nbsp;</div>', `<div class="oda-t oda-rotulo oda-sec" data-eco="criterios.${s.i}.rotulo">${rico(s.x.rotulo || '')}</div>`)}${l.acoes(s.i)}</div>`).join('');
   return p.cx({ ...caixa, cls: 'oda-comp' }, `<div class="oda-grupo">${usa.map((i) => `<div>${p.fixo('rotulo', dois(i + 1), 'oda-sec')}${p.t(`opcao${i + 1}`, 'sub', `Modalidade ${'ABC'[i]}`, { uma: true })}</div>`).join('')}</div>${html}${l.mais}`).replace('style="', `style="--n:${usa.length};`);
 }
-const contato = (p) => {
+export const contato = (p) => {
   const o = p.ctx.rec.marca, c = o.contato || {}, e = o.endereco || {}, url = o.sites?.institucional || '';
   const item = (a, html) => (html ? `<div class="oda-linha">${p.fixo('rotulo', a, 'oda-sec')}${p.fixo('corpo', html)}</div>` : '');
   return item('WhatsApp', c.telefone && `<a href="${esc(c.whatsapp_link || '')}"><b>${esc(c.telefone)}</b></a>`)
@@ -366,14 +372,18 @@ export const idNovo = () => `p${Date.now().toString(36)}${(conta++).toString(36)
 export const novaPagina = (id, extra = {}) => ({ id: idNovo(), modelo: id, variante: 'a', fundo: modelo(id).fundo || 'principal', abre: modelo(id).abre ? { nome: '' } : null, campos: {}, listas: {}, fotos: {}, ...extra });
 
 // ---- desenhar -------------------------------------------------------------------
+// o esquema de cor do fundo e os estilos de texto da marca, na menor medida
+export function vestir(el, rec, fundo) {
+  const mae = rec.marca.nucleos.find((n) => n.marca_mae);
+  el.dataset.esquema = mae.esquemas[fundo === 'secundario' ? 'secundario' : 'principal'];
+  for (const e of rec.marca.tipografia?.find((x) => x.id === 'odisse')?.estilos || []) {
+    if (['subtitulo', 'introducao', 'corpo', 'apoio', 'rotulo'].includes(e.id)) el.style.setProperty(`--doc-${e.id}`, `${e.peso} ${e.corpo[0]}px/${e.entrelinha / 100} '${e.fonte}', Arial, sans-serif`);
+  }
+}
 export function desenharPagina(pag, ctx, modo = 'final') {
   const m = modelo(pag.modelo), el = document.createElement('div');
-  const mae = ctx.rec.marca.nucleos.find((n) => n.marca_mae);
   el.className = `oda-pagina is-${modo}`;
-  el.dataset.esquema = mae.esquemas[pag.fundo === 'secundario' ? 'secundario' : 'principal'];
-  for (const e of ctx.rec.marca.tipografia?.find((x) => x.id === 'odisse')?.estilos || []) {
-    if (['subtitulo', 'corpo', 'apoio', 'rotulo'].includes(e.id)) el.style.setProperty(`--doc-${e.id}`, `${e.peso} ${e.corpo[0]}px/${e.entrelinha / 100} '${e.fonte}', Arial, sans-serif`);
-  }
+  vestir(el, ctx.rec, pag.fundo);
   el.innerHTML = m.desenho(pecas(pag, { ...ctx, pagina: pag }, modo), pag.variante || 'a');
   return el;
 }

@@ -1,0 +1,64 @@
+/*
+  Caderno Odisse — v1 · folhas A4 na vertical (794 × 1123 px). O desenho de cada modelo está em caderno.js. As peças e os
+  estilos de texto são os das apresentações (apresentacao.css); aqui, só o que é do Caderno.
+
+  Uso:  <link rel="stylesheet" href="https://marca.odisse.com.br/v1/documentos/caderno.css">
+
+  Grade: três módulos de 222 px com 24 px entre eles e margem de 40 px. O texto corre em dois; o da esquerda (a lateral) recebe
+  o subtítulo, a legenda ou a nota do trecho ao lado. Cad_citação é variante do Título de seção: Coda 22/32.
+*/
+
+@import url('apresentacao.css');
+
+.odc-folhas { display: flex; flex-direction: column; gap: 24px; width: 794px; }
+.oda-pagina.odc-pagina { width: 794px; height: 1123px; flex: none; --cad-intro: 400 20px/30px var(--odisse-fonte); --cad-citacao: 800 22px/32px var(--odisse-fonte-titulo); }
+.oda-intro { font: var(--cad-intro); }
+.oda-citacao { font: var(--cad-citacao); text-transform: uppercase; }
+.odc-bege { background: var(--superficie); }
+
+/* ---- texto corrido: cada bloco é uma fileira (lateral + texto) */
+.odc-corpo { position: absolute; left: 40px; width: 714px; }
+.odc-corpo > * { margin: 24px 0 0; }
+.odc-corpo > :first-child { margin-top: 0 !important; }
+.odc-fil { display: grid; grid-template-columns: 222px minmax(0, 468px); gap: 0 24px; align-items: start; }
+.odc-corpo > .odc-titulo + .odc-fil { margin-top: 32px; }
+.odc-corpo > .odc-fil.is-novo { margin-top: 32px; }
+.odc-corpo > .is-item + .is-item:not(.is-novo) { margin-top: 8px; }
+.odc-lat .oda-apoio { padding-top: 2px; }
+.odc-lat > * + * { margin-top: 16px; }
+.odc-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); }
+.odc-marca { font: var(--doc-corpo); font-variant-numeric: tabular-nums; }
+.odc-corpo > .odc-cita { margin: 52px 0 28px; }
+.odc-legenda { margin-top: 10px; }
+.odc-tl { display: grid; grid-template-columns: var(--cols); gap: 0 24px; padding: 12px 0; border-bottom: 1px solid var(--contorno); font-variant-numeric: tabular-nums; }
+.odc-corpo > .odc-tl { margin-top: 0; }
+.odc-corpo > .odc-tl.is-abre { margin-top: 40px; }
+.odc-corpo > .odc-tl + :not(.odc-tl) { margin-top: 32px; }
+.odc-tl.is-cab { padding: 10px 0; border-bottom-color: var(--texto); align-items: end; }
+.odc-tl.is-antes { border-bottom-color: var(--texto); }
+.odc-tl.is-total { border-bottom: 0; }
+.odc-tl.is-total .oda-corpo { font-weight: 700; }
+
+/* ---- páginas de um modelo só */
+.odc-ind { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; padding: 14px 0; border-top: 1px solid var(--contorno); font: var(--doc-subtitulo); font-weight: 400; }
+.odc-ind > :last-child { text-align: right; }
+.odc-ind.is-cheio { padding: 8px 0; font: var(--doc-corpo); }
+.odc-painel { position: absolute; left: 0; top: 0; bottom: 0; width: 262px; background: var(--superficie); }
+.odc-etapas { display: flex; flex-direction: column; height: 944px; }
+.odc-etapas > .oda-item { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-content: start; padding-top: 14px; border-top: 1px solid var(--texto); }
+.odc-etapas.sem-numero > .oda-item { grid-template-columns: minmax(0, 1fr); }
+.odc-etapas .odc-passo { display: flex; flex-direction: column; gap: 8px; }
+.odc-etapas.is-cheio .odc-passo { gap: 2px; }
+.odc-etapas .oda-titulo { line-height: 28px; }
+.odc-perguntas > .oda-item { display: grid; grid-template-columns: 222px minmax(0, 468px); gap: 24px; padding: 16px 0 28px; border-top: 1px solid var(--contorno); }
+.odc-numeros > .oda-item { display: grid; grid-template-columns: 222px minmax(0, 468px); gap: 24px; align-items: center; padding: 14px 0; border-top: 1px solid var(--contorno); }
+.odc-numeros sup { font-size: .5em; line-height: 0; vertical-align: .72em; }
+.odc-ficha .oda-linha { grid-template-columns: 72px minmax(0, 1fr); }
+.odc-pessoas > .oda-item + .oda-item { margin-top: 20px; }
+.odc-vai > * + * { margin-top: 24px; }
+
+/* ---- na edição */
+.is-editar .odc-lat .oda-t[data-c]:empty::before { opacity: 0; }
+.is-editar .odc-fil:is(:hover, :focus-within) .odc-lat .oda-t[data-c]:empty::before, .is-editar .odc-lat .oda-t.is-legenda[data-c]:empty::before { opacity: 1; }
+.odc-etapas > .oda-mais { position: absolute; left: 0; bottom: -30px; }
+.odc-etapas > .oda-item > .oda-tirar, .odc-perguntas > .oda-item > .oda-tirar, .odc-numeros > .oda-item > .oda-tirar { right: -32px; top: 12px; }
