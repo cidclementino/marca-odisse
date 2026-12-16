@@ -188,7 +188,7 @@ async function desenharFolha(pdf, folha, fundoPapel) {
     const espaco = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
     pdf.setFont(fonte, peso); pdf.setFontSize(tam * K); pdf.setTextColor(...cor);
     for (const l of linhasDe(n)) {
-      const texto = transformar(l.texto, cs.textTransform);
+      const texto = transformar(l.texto, cs.textTransform).replace(/\u2011/g, '-'); // a fonte do PDF não tem o hífen que não quebra
       // linha de base: topo da caixa da fonte + ascendente dela
       const meioCaixa = l.top + l.height / 2;
       const linhaBase = meioCaixa - (tam * met.caixa) / 2 + tam * met.sobe;
