@@ -10,7 +10,10 @@
 //     abre: { nome } | null,                  // abre uma seção: entra no índice e dá nome ao topo das páginas seguintes
 //     campos: { titulo: '…', texto: '…' },    // **negrito** e quebras de linha valem
 //     listas: { linhas: [{ rotulo, texto }] },
-//     fotos: { foto1: { arq, x: 50, y: 50, z: 1, inteira: false } } }
+//     fotos: { foto1: { arq, x: 50, y: 50, z: 1, inteira: false, r } },   // r = largura / altura (só o Desenho precisa)
+//     total: true }                           // Tabela: a última linha é o total
+// Desenho: cada ambiente da lista pode ter x e y, em % do desenho: é a bolinha com o número dele.
+// Cronograma: { nome, de, ate, quem: '' | 'terceiros', marco }; datas AAAA-MM-DD, sem `ate` = um marco; o eixo sai delas.
 //   Os nomes se repetem entre os modelos (titulo, texto, foto1…): trocar de modelo leva o conteúdo junto.
 // ctx: { rec, titulo, tipo, ano, para, paginas, n, foto: (arq) => endereço }   rec = recursos() de documentos.js
 // modo: 'final' (só o que foi preenchido) · 'editar' (tudo, com data-c, data-ph e as ações das listas) ·
@@ -53,18 +56,19 @@ function pecas(pag, ctx, modo) {
   // caixa: c/n = coluna e largura em colunas (ou l/larg em mm); topo ou base em mm; ate/desde = até onde o texto pode ir
   const cx = ({ c, n, l, larg, topo, base, ate, desde, cls = '' }, html) => (html ? `<div class="oda-cx${cls ? ' ' + cls : ''}" style="left:${mm(l ?? X(c))};width:${mm(larg ?? W(n))};${
     topo != null ? `top:${mm(topo)}` : `bottom:${mm(base)}`}"${ate != null ? ` data-ate="${Math.round(ate * MM)}"` : ''}${desde != null ? ` data-desde="${Math.round(desde * MM)}"` : ''}>${html}</div>` : '');
-  const foto = (k, l, topo, larg, alt) => {
+  // fixa: entra inteira e se funde ao papel, sem recorte (desenhos e logos)
+  const foto = (k, l, topo, larg, alt, { fixa = false, cls = '', dados = '' } = {}) => {
     const f = pag.fotos?.[k], u = f?.arq && ctx.foto ? ctx.foto(f.arq) : '';
     if (!f?.arq && modo === 'final') return '';
     const pos = `left:${mm(l)};top:${mm(topo)};width:${mm(larg)};height:${mm(alt)}`;
     const x = f?.x ?? 50, y = f?.y ?? 50, z = f?.z ?? 1;
-    const img = u ? `<img src="${esc(u)}" alt="" data-enquadro class="${f.inteira ? 'is-inteira' : ''}" style="--x:${x}%;--y:${y}%;--z:${z}">` : '';
-    return `<div class="oda-foto${f?.arq ? '' : ' is-vazia'}" style="${pos}"${editar ? ` data-foto="${k}"` : ''}>${img}</div>`;
+    const img = u ? `<img src="${esc(u)}" alt="" data-enquadro class="${fixa ? 'is-inteira is-funde' : f.inteira ? 'is-inteira' : ''}" style="--x:${x}%;--y:${y}%;--z:${z}">` : '';
+    return `<div class="oda-foto${f?.arq ? '' : ' is-vazia'}${cls ? ' ' + cls : ''}" style="${pos}"${editar ? ` data-foto="${k}"${fixa ? ' data-fixa' : ''}${dados}` : ''}>${img}</div>`;
   };
   // lista: os itens vêm da página ou, se ela ainda não tem, do modelo. Na final, item sem conteúdo não sai.
   const lista = (k, um) => {
-    const def = LISTAS[k], itens = pag.listas?.[k] || def.itens;
-    const cheio = (x) => Object.entries(x).some(([c, v]) => c !== 'rotulo' && String(v || '').trim());
+    const def = LISTAS[k], itens = itensDaLista(pag, k);
+    const cheio = (x) => Object.entries(x).some(([c, v]) => !NAO_CONTA.includes(c) && String(v || '').trim());
     const saida = itens.map((x, i) => {
       const com = def.foto && pag.fotos?.[`${k}${i}`]?.arq;
       if (modo === 'final' && !cheio(x) && !com) return null;
@@ -94,9 +98,13 @@ function pecas(pag, ctx, modo) {
   return { tituloCapa, abaixoDoTopo, t, fixo, cx, foto, lista, topoEsq, topoDir, num, svg, ss, ctx, modo, editar };
 }
 
+// o que não faz de um item um item preenchido
+const NAO_CONTA = ['rotulo', 'g', 'x', 'y', 'de', 'ate', 'quem', 'marco', 'eqp', 'dir'];
 // ---- listas: itens com que o modelo nasce, e quantos cabem -------------------------
 const rot = (...r) => r.map((rotulo) => ({ rotulo }));
 const vazios = (n) => Array.from({ length: n }, () => ({}));
+const DIA = 864e5, iso = (d) => d.toISOString().slice(0, 10), utc = (s) => Date.parse(s + 'T00:00:00Z');
+const mesQueVem = (n, dia = 1) => { const h = new Date(); return iso(new Date(Date.UTC(h.getFullYear(), h.getMonth() + 1 + n, dia))); };
 export const LISTAS = {
   linhas: { um: 'linha', min: 0, max: 5, itens: rot('Cliente', 'Cidade', 'Ano') },
   ficha: { um: 'campo', min: 1, max: 6, itens: rot('Problema', 'O que entregamos', 'Técnicas', 'Prazo', 'Entregáveis', 'Formato do serviço') },
@@ -105,7 +113,19 @@ export const LISTAS = {
   criterios: { um: 'linha', min: 1, max: 5, itens: rot('O que é', 'Formato', 'Entrega', 'Valor') },
   niveis: { um: 'nível', min: 1, max: 5, itens: vazios(3) },
   termos: { um: 'definição', min: 0, max: 4, itens: vazios(3) },
+  numeros: { um: 'número', min: 1, max: 6, itens: vazios(6) },
+  marcos: { um: 'marco', min: 2, max: 6, foto: true, itens: vazios(5) },
+  equipe: { um: 'pessoa', min: 1, max: 8, foto: true, itens: vazios(4) },
+  registros: { um: 'linha', min: 1, max: 10, itens: [{ g: 'Prêmios' }, {}, {}, { g: 'Publicações' }, {}, {}] },
+  clientes: { um: 'cliente', min: 1, max: 16, foto: true, itens: vazios(8) },
+  ambientes: { um: 'ambiente', min: 0, max: 20, itens: vazios(5) },
+  cols: { um: 'coluna', min: 2, max: 7, itens: [{}, {}, {}, { dir: true }] },
+  tab: { um: 'linha', min: 1, max: 16, itens: vazios(5) },
+  crono: { um: 'linha', min: 1, max: 14, itens: [{ de: mesQueVem(0), ate: mesQueVem(1, 0) }, { de: mesQueVem(1), ate: mesQueVem(3, 0), marco: true }, { de: mesQueVem(3), ate: mesQueVem(5, 0), marco: true }, { de: mesQueVem(4), ate: mesQueVem(7, 0), quem: 'terceiros' }] },
 };
+
+// os itens de uma lista da página ou, se ela ainda não tem, os do modelo
+export const itensDaLista = (pag, k) => pag.listas?.[k] || (k === 'numeros' && pag.variante === 'b' ? LISTAS[k].itens.slice(0, 4) : LISTAS[k].itens);
 
 // ---- modelos --------------------------------------------------------------------
 const linha = (tt) => `<div class="oda-linha">${tt('rotulo', 'rotulo', 'Rótulo', { uma: true, cls: 'oda-sec' })}${tt('texto', 'corpo', 'Texto')}</div>`;
@@ -131,6 +151,88 @@ const contato = (p) => {
     + item('Endereço', [e.logradouro, [e.bairro, [e.cidade, e.uf].filter(Boolean).join(' – ')].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>'));
 };
 
+const linhaMais = (p, k, com, um) => (p.editar && (p.ctx.pagina.listas?.[k] || LISTAS[k].itens).length < LISTAS[k].max ? `<button type="button" class="oda-mais" data-mais="${k}" data-com="${com}">+ ${um}</button>` : '');
+
+// pessoas: uma ou duas em retrato grande, ao lado do texto; três ou quatro numa fila; até oito em duas
+function equipe(p) {
+  const l = p.lista('equipe', (tt) => tt('nome', 'sub', 'Nome da pessoa', { uma: true }) + tt('cargo', 'corpo', 'Cargo', { uma: true }) + tt('texto', 'apoio', 'Registro ou formação', { cls: 'oda-sec' }));
+  const n = l.itens.length, grande = n <= 2, duas = n > 4;
+  const lugar = (i) => (grande ? [X(5 + 4 * i), 24, 89, 112] : duas ? [X(1 + 3 * (i % 4)), 50 + Math.floor(i / 4) * 72, 65.5, 44] : [X(1 + 3 * i), 66, 65.5, 82]);
+  return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: grande ? 4 : 7, topo: 22 }, p.t('titulo', 'titulo', 'Título em até duas linhas'))
+    + p.cx(grande ? { c: 1, n: 4, base: 20 } : { c: 9, n: 4, topo: 23, ate: duas ? 49 : 64 }, p.t('texto', 'corpo', 'Como a equipe se organiza, em duas ou três linhas'))
+    + l.itens.map((s, pos) => { const [x, y, w, h] = lugar(pos); return p.foto(`equipe${s.i}`, x, y, w, h) + p.cx({ l: x, larg: w, topo: y + h + (duas ? 2.5 : 4), ate: duas ? y + 71 : 198, cls: 'oda-item' }, s.html + l.acoes(s.i)); }).join('')
+    + (l.mais ? p.cx({ c: 1, n: 3, base: 9 }, l.mais) : '') + p.num();
+}
+
+// planta, corte ou fachada: a imagem entra inteira, e as bolinhas ficam presas a ela
+function desenho(p) {
+  const f = p.ctx.pagina.fotos?.foto1, [l, t, W0, H0] = [10, 42, 196, 146];
+  const r = f?.arq ? f.r || W0 / H0 : W0 / H0, w = Math.min(W0, H0 * r), h = w / r;
+  const li = p.lista('ambientes', (tt, i) => `<b class="${p.editar && (p.ctx.pagina.listas?.ambientes?.[i]?.x == null) ? 'oda-sec' : ''}">${i + 1}</b>${tt('nome', 'apoio', 'Ambiente', { uma: true })}${tt('area', 'apoio', 'Área', { uma: true, cls: 'oda-sec oda-dir' })}`);
+  const pinos = f?.arq ? (p.ctx.pagina.listas?.ambientes || []).map((a, i) => (a.x == null ? '' : `<div class="oda-pino" data-pino="${i}" style="left:${a.x}%;top:${a.y}%"><svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="14" fill="currentColor"/></svg><span>${i + 1}</span></div>`)).join('') : '';
+  return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 8, topo: 22, ate: 41 }, p.t('titulo', 'titulo', 'Título do desenho'))
+    + p.foto('foto1', l, t, w, h, { fixa: true, cls: 'oda-planta', dados: ' data-planta' })
+    + `<div class="oda-pinos" style="left:${mm(l)};top:${mm(t)};width:${mm(w)};height:${mm(h)}">${pinos}</div>`
+    + (li.html ? p.cx({ c: 10, n: 3, topo: 42, ate: 196, cls: `oda-amb${li.itens.length > 14 ? ' is-cheio' : ''}` }, p.t('rotulo1', 'rotulo', 'Ambientes', { uma: true, cls: 'oda-sec', valor: p.ctx.pagina.campos?.rotulo1 ?? 'Ambientes' }) + li.html) : '')
+    + p.cx({ c: 1, n: 8, base: 9 }, p.t('nota', 'apoio', 'Nota do desenho, se houver', { cls: 'oda-sec' })) + p.num();
+}
+
+function tabela(p) {
+  const g = p.ctx.pagina, cols = g.listas?.cols || LISTAS.cols.itens, todas = g.listas?.tab || LISTAS.tab.itens;
+  const cheia = (r) => cols.some((c, j) => String(r[`c${j}`] || '').trim());
+  const ls = todas.map((r, i) => ({ r, i })).filter((x) => p.modo !== 'final' || cheia(x.r));
+  // cada coluna toma o espaço do seu texto mais longo, dentro de um limite
+  const larg = cols.map((c, j) => Math.min(34, Math.max(8, String(c.t || '').length * 1.2, ...todas.map((r) => String(r[`c${j}`] || '').replace(/\*\*/g, '').length))));
+  const cel = (chave, j, estilo, ph, v) => p.t(chave, estilo, ph, { valor: v || '', cls: `${cols[j].dir ? 'oda-dir' : ''}${estilo === 'rotulo' ? ' oda-sec' : ''}`.trim() }) || '<div></div>';
+  const temCab = p.modo !== 'final' || cols.some((c) => String(c.t || '').trim());
+  const h = (temCab ? `<div class="oda-tl oda-tcab">${cols.map((c, j) => cel(`cols.${j}.t`, j, 'rotulo', 'Coluna', c.t)).join('')}</div>` : '')
+    + ls.map(({ r, i }, n) => `<div class="oda-tl oda-item${g.total && n === ls.length - 1 ? ' is-total' : ''}${g.total && n === ls.length - 2 ? ' is-antes' : ''}">${cols.map((c, j) => cel(`tab.${i}.c${j}`, j, 'corpo', 'Texto', r[`c${j}`])).join('')}${p.editar && todas.length > 1 ? `<button type="button" class="oda-tirar" data-menos="tab.${i}" aria-label="Tirar a linha" title="Tirar a linha">×</button>` : ''}</div>`).join('');
+  return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 7, topo: 22 }, p.t('titulo', 'titulo', 'Título da tabela')) + p.cx({ c: 9, n: 4, topo: 23, ate: 54 }, p.t('texto', 'corpo', 'O que a tabela mostra, em uma ou duas linhas'))
+    + p.cx({ l: 10, larg: 277, topo: 56, ate: 198, cls: `oda-tabela${ls.length > 12 ? ' is-cheia' : ls.length > 8 ? ' is-media' : ''}` }, h + linhaMais(p, 'tab', '', 'linha')).replace('style="', `style="--cols:${larg.map((x) => `minmax(0, ${x}fr)`).join(' ')};`)
+    + p.cx({ c: 1, n: 8, base: 9 }, p.t('nota', 'apoio', 'Fonte ou ressalva, se houver', { cls: 'oda-sec' })) + p.num();
+}
+
+const MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+// eixo do cronograma: meses, ou semanas quando tudo cabe em três meses. Devolve as marcas e a posição (0 a 1) de uma data.
+function eixo(ls) {
+  const ds = ls.flatMap((x) => [x.de, x.ate]).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).map(utc);
+  const a = new Date(ds.length ? Math.min(...ds) : Date.now()), z = new Date(ds.length ? Math.max(...ds) : Date.now());
+  const meses = (z.getUTCFullYear() - a.getUTCFullYear()) * 12 + z.getUTCMonth() - a.getUTCMonth() + 1;
+  const marcas = []; let ini, fim;
+  if (meses <= 3) {
+    ini = +a - ((a.getUTCDay() + 6) % 7) * DIA; // segunda-feira
+    const n = Math.max(2, Math.ceil((+z + DIA - ini) / (7 * DIA))); fim = ini + n * 7 * DIA;
+    for (let i = 0; i < n; i++) { const d = new Date(ini + i * 7 * DIA); marcas.push({ em: i / n, t: `${dois(d.getUTCDate())}/${dois(d.getUTCMonth() + 1)}`, ano: i ? '' : d.getUTCFullYear() }); }
+  } else {
+    const passo = Math.ceil(meses / 14), tot = Math.ceil(meses / passo) * passo, de = (i) => Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + i, 1);
+    ini = de(0); fim = de(tot);
+    for (let i = 0; i < tot; i += passo) { const d = new Date(de(i)); marcas.push({ em: (de(i) - ini) / (fim - ini), t: MES[d.getUTCMonth()], ano: !i || d.getUTCMonth() < passo ? d.getUTCFullYear() : '' }); }
+  }
+  return { marcas, em: (d, depois) => (utc(d) + (depois ? DIA : 0) - ini) / (fim - ini) };
+}
+function cronograma(p) {
+  const l = p.lista('crono', (tt) => tt('nome', 'corpo', 'Nome da etapa', { uma: true })), n = l.itens.length || 1;
+  const xs = l.itens.map((s) => s.x), e = eixo(xs), E = 76, W1 = 287 - E, y0 = 67, alt = Math.min(15, 119 / n), bar = Math.min(6.8, alt * 0.46);
+  const cx1 = (f) => E + f * W1, losango = (x, y) => `<svg class="oda-logo" viewBox="0 0 20 20" style="left:${mm(x - 2.6)};top:${mm(y - 2.6)};width:${mm(5.2)};height:${mm(5.2)}"><path d="M10 1.5L18.5 10L10 18.5L1.5 10Z" style="fill:var(--fundo)" stroke="currentColor" stroke-width="2"/></svg>`;
+  const caixa = (x, y, w, h, cls, dados = '') => `<div class="${cls}" style="left:${mm(x)};top:${mm(y)};width:${mm(w)};height:${mm(h)}"${dados}></div>`;
+  let h = e.marcas.map((m) => p.cx({ l: cx1(m.em), larg: Math.max(14, W1 / e.marcas.length), topo: y0 - 12, cls: 'oda-mes' }, p.fixo('rotulo', m.ano ? String(m.ano) : '&nbsp;', 'oda-sec') + p.fixo('rotulo', m.t))
+    + `<div class="oda-fio" style="left:${mm(cx1(m.em))};top:${mm(y0)};height:${mm(alt * n)}"></div>`).join('') + `<div class="oda-fio" style="left:${mm(287)};top:${mm(y0)};height:${mm(alt * n)}"></div>`;
+  let marco = false;
+  l.itens.forEach((s, i) => {
+    const y = y0 + i * alt, x = s.x, ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+    h += `<div class="oda-cl oda-item" style="left:${mm(10)};top:${mm(y)};width:${mm(277)};height:${mm(alt)}"><div style="width:${mm(E - 14)}">${s.html}</div>${l.acoes(s.i)}</div>`;
+    if (!ok(x.de)) return;
+    const a = cx1(e.em(x.de)), z = ok(x.ate) && x.ate >= x.de ? cx1(e.em(x.ate, true)) : null, meio = y + alt / 2;
+    if (z) h += caixa(a, meio - bar / 2, Math.max(1, z - a), bar, `oda-barra${x.quem === 'terceiros' ? ' is-terceiros' : ''}`, p.editar ? ` data-crono="${s.i}"` : '');
+    if (!z || x.marco) { marco = true; h += losango(z || a, meio); }
+  });
+  const usa = (q) => xs.some((x) => x.ate && (x.quem === 'terceiros') === q), leg = (cls, c, v) => `<span class="oda-leg">${cls === 'marco' ? `<svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 1.5L18.5 10L10 18.5L1.5 10Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>` : `<i class="oda-chave ${cls}"></i>`}${p.t(c, 'apoio', v, { uma: true, valor: p.ctx.pagina.campos?.[c] ?? v })}</span>`;
+  return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 7, topo: 22, ate: 52 }, p.t('titulo', 'titulo', 'Cronograma')) + p.cx({ c: 9, n: 4, topo: 23, ate: 53 }, p.t('texto', 'corpo', 'Duração total e o que ela considera')) + h
+    + (l.mais ? p.cx({ c: 1, n: 3, topo: Math.min(y0 + n * alt, 187) }, l.mais) : '')
+    + p.cx({ c: 1, n: 10, base: 9, cls: 'oda-legendas' }, (usa(false) ? leg('', 'quem1', 'Odisse') : '') + (usa(true) ? leg('is-terceiros', 'quem2', 'Terceiros') : '') + (marco ? leg('marco', 'quem3', 'Apresentação e aprovação') : '')) + p.num();
+}
+
+export const GRUPOS = ['Estrutura', 'Conteúdo', 'Estúdio', 'Projeto', 'Dados'];
 export const MODELOS = [
   { id: 'capa', nome: 'Capa', fundo: 'secundario', desenho: (p) => p.foto('foto1', 151, 0, 146.2, 113)
     + p.svg(p.ctx.rec.completo, 10, `top:${mm(10)}`, 58.2)
@@ -146,15 +248,18 @@ export const MODELOS = [
       + p.cx({ c: 1, n: 3, base: 9 }, p.t('nota', 'apoio', 'Nota, se houver', { cls: 'oda-sec' })) + p.num();
   } },
 
-  { id: 'texto', nome: 'Texto', desenho: (p) => {
+  { id: 'texto', nome: 'Texto', variantes: [{ id: 'a', nome: 'Corrido' }, { id: 'b', nome: 'Frase' }], desenho: (p, v) => {
+    if (v === 'b') return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 12, topo: 62, ate: 168 }, p.t('titulo', 'capa', 'Uma afirmação curta, que dá para ler do outro lado da sala')) + p.cx({ c: 1, n: 5, base: 20, desde: 160 }, p.t('texto', 'corpo', 'O que sustenta a frase, em duas ou três linhas')) + p.num();
     const tem = p.modo !== 'final' || p.ctx.pagina.fotos?.foto1?.arq;
     return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 9, topo: 22 }, p.t('titulo', 'titulo', 'Título da seção em até duas linhas'))
       + p.foto('foto1', 10, 118.3, 82.25, 71.7)
       + p.cx({ l: tem ? 104 : 57, larg: tem ? 183 : 230, base: 20, desde: 48, cls: 'oda-2col' }, p.t('texto', 'corpo', 'Texto corrido, em duas colunas que terminam juntas na base. O bloco cresce para cima conforme o texto aumenta.')) + p.num();
   } },
 
-  { id: 'imagem', nome: 'Imagem', desenho: (p) => p.foto('foto1', 0, 0, 297.2, 188)
-    + p.cx({ c: 1, n: 10, topo: 193, ate: 206 }, p.t('legenda', 'apoio', 'Legenda, em uma linha')) + p.num({ c: 11, n: 2, topo: 193, cls: 'oda-dir' }) },
+  { id: 'imagem', nome: 'Imagem', variantes: [{ id: 'a', nome: 'Uma' }, { id: 'b', nome: 'Duas' }], desenho: (p, v) => (v === 'b'
+    ? p.foto('foto1', 0, 0, 146.1, 188) + p.foto('foto2', 151.1, 0, 146.1, 188) + p.cx({ c: 1, n: 5, topo: 193, ate: 206 }, p.t('legenda', 'apoio', 'Legenda da esquerda, em uma linha')) + p.cx({ c: 7, n: 4, topo: 193, ate: 206 }, p.t('legenda2', 'apoio', 'Legenda da direita, em uma linha'))
+    : p.foto('foto1', 0, 0, 297.2, 188) + p.cx({ c: 1, n: 10, topo: 193, ate: 206 }, p.t('legenda', 'apoio', 'Legenda, em uma linha')))
+    + p.num({ c: 11, n: 2, topo: 193, cls: 'oda-dir' }) },
 
   { id: 'divisor', nome: 'Divisor', abre: true, desenho: (p) => '<div class="oda-painel"></div>' + p.foto('foto1', 125, 0, 172.2, 210.1)
     + p.topoEsq(5, false)
@@ -200,10 +305,60 @@ export const MODELOS = [
         + (d.html ? `<div class="oda-linhas">${p.t('rotulo2', 'rotulo', 'Definições', { uma: true, cls: 'oda-sec' })}${d.html}</div>` : '')) + p.num();
   } },
 
+  { id: 'numeros', nome: 'Números', variantes: [{ id: 'a', nome: 'Grade' }, { id: 'b', nome: 'Com imagem' }], desenho: (p, v) => {
+    const l = p.lista('numeros', (tt) => `${tt('v', 'capa', '00', { uma: true })}<div>${tt('nome', 'sub', 'O que é', { uma: true })}${tt('texto', 'apoio', 'O que este número conta, em uma linha', { cls: 'oda-sec' })}</div>`);
+    if (v === 'b') return p.foto('foto1', 0, 0, 139.25, 210.1) + p.topoDir() + p.cx({ l: 146, larg: 141, topo: 22, ate: 60 }, p.t('titulo', 'titulo', 'Título em até três linhas')) + p.cx({ l: 146, larg: 141, base: 20, desde: 64, cls: 'oda-nums' }, l.html) + p.num();
+    return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 7, topo: 22 }, p.t('titulo', 'titulo', 'Título em até duas linhas')) + p.cx({ c: 9, n: 4, topo: 23, ate: 60 }, p.t('texto', 'corpo', 'O que estes números mostram'))
+      + p.cx({ l: 10, larg: 277, base: 24, desde: 62, cls: 'oda-numg' }, l.html) + p.num();
+  } },
+
+  { id: 'linha', nome: 'Linha do tempo', desenho: (p) => {
+    const l = p.lista('marcos', (tt) => tt('ano', 'titulo', '0000', { uma: true }) + tt('nome', 'sub', 'Nome do marco') + tt('texto', 'apoio', 'O que aconteceu, em até três linhas', { cls: 'oda-sec' }));
+    const n = l.itens.length, w = (277 - 5 * (n - 1)) / n;
+    return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 7, topo: 22 }, p.t('titulo', 'titulo', 'Título em até duas linhas')) + p.cx({ c: 9, n: 4, topo: 23, ate: 58 }, p.t('texto', 'corpo', 'Texto curto, que resume o percurso'))
+      + (n ? `<div class="oda-eixo" style="left:${mm(10)};top:${mm(112.7)}"></div>` : '')
+      + l.itens.map((s, i) => { const x = 10 + i * (w + 5), h = Math.min(44, w * 0.78); return p.foto(`marcos${s.i}`, x, 104 - h, w, h) + `<div class="oda-no" style="left:${mm(x)};top:${mm(111.4)}"></div>` + p.cx({ l: x, larg: w, topo: 121, ate: 190, cls: 'oda-item oda-marco' }, s.html + l.acoes(s.i)); }).join('')
+      + (l.mais ? p.cx({ c: 1, n: 3, base: 9 }, l.mais) : '') + p.num();
+  } },
+
+  { id: 'equipe', nome: 'Equipe', desenho: equipe },
+
+  { id: 'lista', nome: 'Lista', desenho: (p) => {
+    const l = p.lista('registros', (tt) => tt('ano', 'corpo', '0000', { uma: true, cls: 'oda-sec' }) + `<div>${tt('nome', 'corpo', 'Nome', { uma: true, cls: 'oda-forte' })}${tt('texto', 'apoio', 'Projeto ou categoria', { uma: true, cls: 'oda-sec' })}</div>` + tt('onde', 'apoio', 'Onde', { uma: true, cls: 'oda-dir' }));
+    // na final, o grupo cuja primeira linha ficou vazia passa para a próxima
+    const todos = p.ctx.pagina.listas?.registros || LISTAS.registros.itens;
+    let dado = '';
+    const h = l.itens.map((s) => {
+      let k = s.i; while (k >= 0 && todos[k].g === undefined) k--;
+      const g = k >= 0 && `${k}` !== dado ? p.t(`registros.${k}.g`, 'rotulo', 'Grupo', { uma: true, cls: 'oda-sec oda-grupo-nome', valor: todos[k].g }) : '';
+      if (k >= 0) dado = `${k}`;
+      return `${g}<div class="oda-reg oda-item">${s.html}${l.acoes(s.i)}</div>`;
+    }).join('');
+    return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 4, topo: 22 }, p.t('titulo', 'titulo', 'Título em até três linhas')) + p.cx({ c: 1, n: 3, base: 20 }, p.t('texto', 'corpo', 'De que trata a lista, em uma ou duas linhas'))
+      + p.cx({ c: 5, n: 8, topo: 24, ate: 197 }, h + l.mais + linhaMais(p, 'registros', 'g', 'grupo')) + p.num();
+  } },
+
+  { id: 'clientes', nome: 'Clientes', desenho: (p) => {
+    const l = p.lista('clientes', (tt, i) => (p.ctx.pagina.fotos?.[`clientes${i}`]?.arq ? '' : tt('nome', 'sub', 'ou o nome', { uma: true })));
+    const passo = l.itens.length > 12 ? 34 : 44, temFoto = (i) => p.ctx.pagina.fotos?.[`clientes${i}`]?.arq, temNome = (s) => String(s.x.nome || '').trim();
+    return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 7, topo: 22 }, p.t('titulo', 'titulo', 'Título em até duas linhas')) + p.cx({ c: 9, n: 4, topo: 23, ate: 60 }, p.t('texto', 'corpo', 'Com quem o estúdio trabalha, e em que tipo de projeto'))
+      + l.itens.map((s, pos) => { const x = X(1 + 3 * (pos % 4)), y = 62 + Math.floor(pos / 4) * passo, so = !temNome(s);
+        return `<div class="oda-cli oda-item" style="left:${mm(x)};top:${mm(y)};width:${mm(65.5)};height:${mm(passo - 5)}"><div${so && !temFoto(s.i) ? ' class="is-baixo"' : ''}>${s.html}</div>${l.acoes(s.i)}</div>` + (so || temFoto(s.i) ? p.foto(`clientes${s.i}`, x + 10.75, y + (passo - 5) / 2 - (temFoto(s.i) ? 10 : 13), 44, temFoto(s.i) ? 20 : 16, { fixa: true, cls: 'oda-logocli' }) : ''); }).join('')
+      + (l.mais ? p.cx({ c: 1, n: 3, base: 9 }, l.mais) : '') + p.num();
+  } },
+
+  { id: 'desenho', nome: 'Desenho', desenho },
+  { id: 'tabela', nome: 'Tabela', desenho: tabela },
+  { id: 'crono', nome: 'Cronograma', desenho: cronograma },
+
   { id: 'contato', nome: 'Contato', desenho: (p) => p.foto('foto1', 0, 0, 162.75, 210.1)
     + p.cx({ c: 8, n: 5, topo: 22, ate: 110 }, p.t('titulo', 'titulo', 'Chamada final em até duas linhas') + p.t('texto', 'corpo', 'Próximo passo para quem leu', { cls: 'oda-abaixo' }))
     + p.cx({ c: 8, n: 5, base: 48 }, `<div class="oda-linhas">${contato(p)}</div>`) + p.svg(p.ctx.rec.completo, X(8), `bottom:${mm(20)}`, 53) },
 ];
+// em que grupo cada um aparece, e em que ordem, ao escolher
+const ORDEM = { Estrutura: 'capa indice divisor contato', 'Conteúdo': 'texto imagem grade lista', 'Estúdio': 'numeros linha equipe clientes', Projeto: 'projeto desenho processo', Dados: 'tabela crono etapas comparacao niveis' };
+for (const [g, ids] of Object.entries(ORDEM)) ids.split(' ').forEach((id) => { MODELOS.find((m) => m.id === id).grupo = g; });
+export const doGrupo = (g) => ORDEM[g].split(' ').map(modelo);
 export const modelo = (id) => MODELOS.find((m) => m.id === id) || MODELOS[2];
 
 let conta = 0;
