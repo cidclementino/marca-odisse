@@ -360,7 +360,8 @@ function pecas(d) {
 
 function dados(d) {
   const link = (u, t) => `<a href="${esc(u)}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(t)}</a>`;
-  const e = d.endereco, redes = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', substack: 'Substack' };
+  const e = d.endereco, redes = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', substack: 'Substack', pinterest: 'Pinterest', linkedin: 'LinkedIn',
+    behance: 'Behance', threads: 'Threads', facebook: 'Facebook', vimeo: 'Vimeo', x: 'X', ...d.nomes_canais }; // nomes_canais: os de nome livre, de Universo › Canais
   const linhas = [
     ['Nome', esc(d.nome_completo)], ['Descrição', esc(d.descricao)], ['Fundadores', esc(d.fundadores.join(' e '))],
     ['E-mail', link('mailto:' + d.contato.email, d.contato.email)], ['Telefone', link('tel:' + d.contato.telefone.replace(/[^+\d]/g, ''), d.contato.telefone)],
