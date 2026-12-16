@@ -68,6 +68,53 @@
 .oda-niveis > .oda-rotulo, .oda-linhas > .oda-rotulo { margin-bottom: 10px; }
 .oda-niveis + .oda-linhas { margin-top: 28px; }
 
+/* ---- números, linha do tempo, pessoas, lista, clientes */
+.oda-numg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 18.9px; align-items: start; }
+.oda-numg > .oda-item { border-top: 1px solid var(--texto); padding-top: 10px; }
+.oda-numg .oda-sub { margin: 2px 0 4px; }
+.oda-nums > .oda-item { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--contorno); }
+.oda-eixo { position: absolute; right: 0; height: 1px; background: var(--texto); }
+.oda-no { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--acento); }
+.oda-marco .oda-sub { margin: 8px 0 4px; }
+.oda-grupo-nome { padding: 0 0 10px; }
+.oda-reg ~ .oda-grupo-nome { padding-top: 26px; }
+.oda-reg { display: grid; grid-template-columns: 72px minmax(0, 1fr) 190px; gap: 16px; padding: 8px 0; border-top: 1px solid var(--contorno); }
+.oda-cli { position: absolute !important; border-top: 1px solid var(--contorno); display: flex; align-items: center; justify-content: center; text-align: center; }
+.oda-cli > div:first-child { min-width: 60%; }
+.oda-cli > .is-baixo { align-self: flex-end; padding-bottom: 6px; }
+.oda-foto.oda-logocli:not(.is-vazia), .oda-foto.oda-planta:not(.is-vazia) { background: transparent; overflow: visible; }
+.oda-logocli img { filter: grayscale(1); }
+[data-esquema='branco'] .oda-foto img.is-funde { mix-blend-mode: multiply; }
+
+/* ---- desenho: a legenda e as bolinhas */
+.oda-planta:not(.is-vazia) { cursor: crosshair; }
+.oda-pinos { position: absolute; pointer-events: none; }
+.oda-pino { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; color: var(--acento); text-align: center; }
+.oda-pino svg { position: absolute; inset: 0; display: block; }
+.oda-pino span { position: relative; font: 700 14px/28px var(--odisse-fonte); color: var(--sobre-acento); }
+.oda-amb > .oda-rotulo { margin-bottom: 10px; }
+.oda-amb > .oda-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(64px, auto); padding: 6px 0; border-top: 1px solid var(--contorno); font: var(--doc-apoio); }
+.oda-amb.is-cheio > .oda-item { padding: 3px 0; }
+
+/* ---- tabela */
+.oda-tabela { font-variant-numeric: tabular-nums; }
+.oda-tl { display: grid; grid-template-columns: var(--cols); gap: 18.9px; padding: 13px 0; border-bottom: 1px solid var(--contorno); }
+.oda-tcab { padding: 10px 0; border-bottom-color: var(--texto); align-items: end; }
+.oda-tl.is-antes { border-bottom-color: var(--texto); }
+.oda-tl.is-total { font-weight: 700; border-bottom: 0; }
+.oda-tl.is-total .oda-corpo { font-weight: 700; }
+.oda-tabela.is-media .oda-tl:not(.oda-tcab) { padding: 8px 0; }
+.oda-tabela.is-cheia .oda-tl:not(.oda-tcab) { padding: 3px 0; }
+
+/* ---- cronograma */
+.oda-fio { position: absolute; width: 1px; background: var(--contorno); }
+.oda-cl { position: absolute !important; border-top: 1px solid var(--contorno); display: flex; align-items: center; }
+.oda-barra { position: absolute; background: var(--acento); }
+.oda-barra.is-terceiros, .oda-chave.is-terceiros { background: var(--superficie); }
+.oda-legendas { display: flex; gap: 28px; }
+.oda-leg { display: inline-flex; align-items: center; gap: 8px; }
+.oda-chave { width: 22px; height: 12px; background: var(--acento); }
+
 /* ---- na edição: o texto de apoio aparece no campo vazio e não sai na página final */
 .is-editar .oda-t[data-c]:empty::before { content: attr(data-ph); color: color-mix(in srgb, var(--texto) 62%, var(--fundo)); pointer-events: none; }
 .is-editar .oda-t[data-c] { min-height: 1em; outline: none; border-radius: 2px; cursor: text; }
@@ -81,5 +128,12 @@
 .oda-mais:hover { color: var(--texto); }
 .oda-etapas .oda-mais, .oda-ficha .oda-mais { align-self: start; border-top: 1px dashed var(--contorno); }
 .oda-etapas .oda-mais { position: absolute; left: 0; top: -34px; border: 0; }
+.is-editar .oda-pino { pointer-events: auto; cursor: grab; }
+.is-editar .oda-barra { cursor: pointer; }
+.is-editar .oda-reg ~ .oda-mais { margin-right: 20px; }
 .oda-tirar { position: absolute; right: 0; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--texto); color: var(--fundo); font-size: 15px; line-height: 24px; text-align: center; display: none; z-index: 2; }
 .oda-item:hover > .oda-tirar, .oda-item:focus-within > .oda-tirar, .oda-tirar:focus-visible { display: block; }
+.oda-tl > .oda-tirar, .oda-reg > .oda-tirar, .oda-amb > .oda-item > .oda-tirar { right: -28px; top: calc(50% - 12px); }
+.oda-cl > .oda-tirar { right: auto; left: -28px; top: calc(50% - 12px); }
+/* a ponte até o ×, que fica na margem: o mouse não perde a linha no caminho */
+.is-editar :is(.oda-tl, .oda-reg, .oda-cl, .oda-amb > .oda-item) > .oda-tirar::before { content: ''; position: absolute; inset: -4px -6px; z-index: -1; }

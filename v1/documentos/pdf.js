@@ -58,7 +58,7 @@ async function imagemDe(no, larg, alt, cor) {
     s.removeAttribute('style');
     s.setAttribute('fill', cor);
     s.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s).replace(/currentColor/g, cor));
+    src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s).replace(/currentColor/g, cor).replace(/var\((--[\w-]+)\)/g, (_, v) => getComputedStyle(no).getPropertyValue(v).trim()));
   } else src = no.currentSrc || no.src;
   const img = new Image();
   img.crossOrigin = 'anonymous';
@@ -74,19 +74,23 @@ async function imagemDe(no, larg, alt, cor) {
 // foto de uma apresentação: o recorte que aparece na moldura, em até 2,5× (a moldura é o elemento pai)
 async function fotoDe(img, moldura) {
   await img.decode().catch(() => {});
-  const q = img.getBoundingClientRect(), k = Math.min(2.5, Math.max(1, img.naturalWidth / q.width, img.naturalHeight / q.height));
+  const q = img.getBoundingClientRect(), k = Math.min(img.classList.contains('is-funde') ? 3.5 : 2.5, Math.max(1, img.naturalWidth / q.width, img.naturalHeight / q.height));
   const c = document.createElement('canvas');
   c.width = Math.round(moldura.width * k); c.height = Math.round(moldura.height * k);
   const g = c.getContext('2d');
   g.fillStyle = getComputedStyle(img.parentElement).getPropertyValue('--fundo').trim() || '#FFFFFF';
   g.fillRect(0, 0, c.width, c.height);
   g.imageSmoothingQuality = 'high';
+  // desenho e logo se fundem ao papel (o branco do arquivo some), como na tela
+  const est = getComputedStyle(img), funde = est.mixBlendMode === 'multiply';
+  if (funde) g.globalCompositeOperation = 'multiply';
+  if (est.filter !== 'none') g.filter = est.filter;
   // object-fit e object-position refeitos à mão (q já vem com a aproximação)
   const nw = img.naturalWidth, nh = img.naturalHeight, cs = getComputedStyle(img);
   const e = Math[cs.objectFit === 'contain' ? 'min' : 'max'](q.width / nw, q.height / nh);
   const [x, y] = cs.objectPosition.split(' ').map((v) => parseFloat(v) / 100);
   g.drawImage(img, (q.left - moldura.left + (q.width - nw * e) * x) * k, (q.top - moldura.top + (q.height - nh * e) * y) * k, nw * e * k, nh * e * k);
-  return c.toDataURL('image/jpeg', 0.86);
+  return c.toDataURL('image/jpeg', img.classList.contains('is-funde') ? 0.93 : 0.86);
 }
 
 // linhas de um nó de texto: agrupa as palavras pela altura em que caíram na folha
@@ -129,7 +133,8 @@ async function desenharFolha(pdf, folha, fundoPapel) {
     const fundo = misturar(cs.backgroundColor);
     if (fundo && fundo.join() !== fundoPapel.join()) {
       pdf.setFillColor(...fundo);
-      if (parseFloat(cs.borderTopLeftRadius) >= q.width / 2 - 0.5) pdf.circle(X(q.left + q.width / 2), Y(q.top + q.height / 2), (q.width / 2) * K, 'F');
+      const raio = parseFloat(cs.borderTopLeftRadius);
+      if (raio > 0 && raio >= q.width / 2 - 0.5) pdf.circle(X(q.left + q.width / 2), Y(q.top + q.height / 2), (q.width / 2) * K, 'F');
       else pdf.rect(X(q.left), Y(q.top), q.width * K, q.height * K, 'F');
     }
     for (const [lado, x1, y1, x2, y2] of [
