@@ -76,9 +76,13 @@ function pecas(pag, ctx, modo) {
     return { itens: saida, n: itens.length, acoes, mais, html: saida.map((s) => `<div class="oda-item">${s.html}${acoes(s.i)}</div>`).join('') + mais };
   };
   const ss = secoes(ctx.paginas || []), atual = ss.filter((s) => s.pagina <= ctx.n).at(-1);
-  const titulo = esc(ctx.titulo || (modo === 'final' ? '' : 'Título da apresentação'));
-  const topoEsq = () => cx({ c: 1, n: 5, topo: 10 }, fixo('rotulo', titulo, 'oda-sec'));
-  const topoDir = () => cx({ c: 7, n: 6, topo: 10, cls: 'oda-dir' }, fixo('rotulo', atual ? `${dois(atual.numero)} — ${esc(atual.nome)}` : '', 'oda-sec'));
+  // o título aceita quebras de linha; elas valem na capa, e no topo das páginas ele corre numa linha só
+  const tituloCapa = esc(ctx.titulo || (modo === 'final' ? '' : 'Título da apresentação')), titulo = tituloCapa.replace(/\s+/g, ' ');
+  // n = colunas do título: 8 quando o topo é só dele e da seção; menos quando há imagem ou painel ao lado
+  const topoEsq = (n = 8, claro = true) => cx({ c: 1, n, topo: 10, ate: 20 }, fixo('rotulo', titulo, claro ? 'oda-sec' : ''));
+  // ao lado de um painel não há como alargar: se o título do topo passa de uma linha, o da página desce
+  const abaixoDoTopo = titulo.length > 42 ? 28 : 22;
+  const topoDir = () => cx({ c: 9, n: 4, topo: 10, ate: 20, cls: 'oda-dir' }, fixo('rotulo', atual ? `${dois(atual.numero)} — ${esc(atual.nome)}` : '', 'oda-sec'));
   const num = (o = { c: 11, n: 2, base: 9, cls: 'oda-dir' }) => cx(o, fixo('apoio', dois(ctx.n), 'oda-sec'));
   const svg = (no, l, pos, larg) => {
     const s = no.cloneNode(true), q = (no.getAttribute('data-caixa') || no.getAttribute('viewBox')).trim().split(/[\s,]+/).map(Number);
@@ -87,7 +91,7 @@ function pecas(pag, ctx, modo) {
     s.setAttribute('style', `left:${mm(l)};${pos};width:${mm(larg)};height:${mm(larg * q[3] / q[2])}`);
     return s.outerHTML;
   };
-  return { t, fixo, cx, foto, lista, topoEsq, topoDir, num, svg, ss, ctx, modo, editar };
+  return { tituloCapa, abaixoDoTopo, t, fixo, cx, foto, lista, topoEsq, topoDir, num, svg, ss, ctx, modo, editar };
 }
 
 // ---- listas: itens com que o modelo nasce, e quantos cabem -------------------------
@@ -129,9 +133,9 @@ const contato = (p) => {
 
 export const MODELOS = [
   { id: 'capa', nome: 'Capa', fundo: 'secundario', desenho: (p) => p.foto('foto1', 151, 0, 146.2, 113)
-    + p.svg(p.ctx.rec.vertical, 10, `top:${mm(10)}`, 58.2)
+    + p.svg(p.ctx.rec.completo, 10, `top:${mm(10)}`, 58.2)
     + p.cx({ c: 1, n: 5, topo: 40, ate: 100 }, p.t('texto', 'corpo', 'O que é o documento e para quem, em até três linhas'))
-    + p.cx({ c: 1, n: 9, base: 10, desde: 116 }, p.fixo('capa', esc(p.ctx.titulo || (p.modo === 'final' ? '' : 'Título da apresentação'))))
+    + p.cx({ c: 1, n: 9, base: 10, desde: 116 }, p.fixo('capa', p.tituloCapa))
     + p.cx({ c: 10, n: 3, base: 12, cls: 'oda-dir' }, p.fixo('rotulo', [p.ctx.para && `Para ${esc(p.ctx.para)}`, esc(p.ctx.tipo), esc(p.ctx.ano)].filter(Boolean).join('<br>'), 'oda-sec')) },
 
   { id: 'indice', nome: 'Índice', automatico: true, desenho: (p) => {
@@ -153,8 +157,8 @@ export const MODELOS = [
     + p.cx({ c: 1, n: 10, topo: 193, ate: 206 }, p.t('legenda', 'apoio', 'Legenda, em uma linha')) + p.num({ c: 11, n: 2, topo: 193, cls: 'oda-dir' }) },
 
   { id: 'divisor', nome: 'Divisor', abre: true, desenho: (p) => '<div class="oda-painel"></div>' + p.foto('foto1', 125, 0, 172.2, 210.1)
-    + p.cx({ c: 1, n: 5, topo: 10 }, p.fixo('rotulo', esc(p.ctx.titulo || (p.modo === 'final' ? '' : 'Título da apresentação'))))
-    + p.cx({ c: 1, n: 5, topo: 22, ate: 140 }, p.t('titulo', 'capa', 'Nome da seção')) + p.cx({ c: 1, n: 4, base: 20, desde: 145 }, p.t('texto', 'corpo', 'O que vem a seguir, em duas ou três linhas'))
+    + p.topoEsq(5, false)
+    + p.cx({ c: 1, n: 5, topo: p.abaixoDoTopo, ate: 140 }, p.t('titulo', 'capa', 'Nome da seção')) + p.cx({ c: 1, n: 4, base: 20, desde: 145 }, p.t('texto', 'corpo', 'O que vem a seguir, em duas ou três linhas'))
     + p.cx({ c: 1, n: 2, base: 9 }, p.fixo('apoio', dois(p.ctx.n))) },
 
   { id: 'projeto', nome: 'Projeto', desenho: (p) => p.foto('foto1', 0, 0, 162.75, 210.1) + p.topoDir()
@@ -165,7 +169,7 @@ export const MODELOS = [
   { id: 'processo', nome: 'Processo', variantes: [{ id: 'a', nome: 'Mosaico' }, { id: 'b', nome: 'Vertical' }], desenho: (p, v) => (v === 'b'
     ? p.foto('foto1', 10, 42, 136, 76) + p.foto('foto2', 151, 0, 65.5, 118) + p.foto('foto3', 221.5, 0, 75.7, 56.5) + p.foto('foto4', 221.5, 61.5, 75.7, 56.5)
     : p.foto('foto1', 10, 42, 136, 76) + p.foto('foto2', 151, 0, 146.2, 53) + p.foto('foto3', 151, 58, 65.5, 60) + p.foto('foto4', 221.5, 58, 75.7, 60))
-    + p.topoEsq() + p.cx({ c: 1, n: 6, topo: 22, ate: 41 }, p.t('titulo', 'titulo', 'Processo')) + fichaTecnica(p) + p.num() },
+    + p.topoEsq(6) + p.cx({ c: 1, n: 6, topo: 22, ate: 41 }, p.t('titulo', 'titulo', 'Processo')) + fichaTecnica(p) + p.num() },
 
   { id: 'grade', nome: 'Grade', desenho: (p) => {
     const l = p.lista('grade', (tt) => tt('nome', 'apoio', 'Nome do item', { uma: true, cls: 'oda-forte' }) + tt('texto', 'apoio', 'Descrição em até duas linhas', { cls: 'oda-sec' }));
@@ -177,15 +181,15 @@ export const MODELOS = [
 
   { id: 'etapas', nome: 'Etapas', desenho: (p) => {
     const l = p.lista('etapas', (tt, i) => p.fixo('rotulo', dois(i + 1), 'oda-sec') + tt('nome', 'sub', 'Nome da etapa', { uma: true }) + tt('prazo', 'apoio', 'Prazo ou condição', { uma: true, cls: 'oda-sec' }) + tt('texto', 'corpo', 'O que acontece nesta etapa'));
-    return p.foto('foto1', 162.75, 0, 134.5, 92) + p.topoEsq() + p.cx({ c: 1, n: 6, topo: 22, ate: 92 }, p.t('titulo', 'titulo', 'Título do processo em até duas linhas'))
+    return p.foto('foto1', 162.75, 0, 134.5, 92) + p.topoEsq(6) + p.cx({ c: 1, n: 6, topo: 22, ate: 92 }, p.t('titulo', 'titulo', 'Título do processo em até duas linhas'))
       + p.cx({ l: 10, larg: 277, topo: 112, ate: 190, cls: 'oda-etapas' }, l.html).replace('style="', `style="--n:${l.itens.length};`)
       + p.cx({ c: 1, n: 8, base: 9 }, p.t('nota', 'apoio', 'Nota da página, se houver', { cls: 'oda-sec' })) + p.num();
   } },
 
   { id: 'comparacao', nome: 'Comparação', variantes: [{ id: 'a', nome: 'Duas' }, { id: 'b', nome: 'Três' }], desenho: (p, v) => (v === 'b'
     ? p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 9, topo: 22, ate: 64 }, p.t('titulo', 'titulo', 'Título em até duas linhas')) + comparacao(p, 3, { l: 10, larg: 277, topo: 70, ate: 196 })
-    : '<div class="oda-painel"></div>' + p.cx({ c: 1, n: 5, topo: 10 }, p.fixo('rotulo', esc(p.ctx.titulo || (p.modo === 'final' ? '' : 'Título da apresentação')))) + p.topoDir()
-      + p.cx({ c: 1, n: 5, topo: 22, ate: 140 }, p.t('titulo', 'titulo', 'Título em até três linhas')) + p.cx({ c: 1, n: 4, base: 20, desde: 145 }, p.t('texto', 'corpo', 'Como escolher entre as opções'))
+    : '<div class="oda-painel"></div>' + p.topoEsq(5, false) + p.topoDir()
+      + p.cx({ c: 1, n: 5, topo: p.abaixoDoTopo, ate: 140 }, p.t('titulo', 'titulo', 'Título em até três linhas')) + p.cx({ c: 1, n: 4, base: 20, desde: 145 }, p.t('texto', 'corpo', 'Como escolher entre as opções'))
       + comparacao(p, 2, { l: 136.75, larg: 150.25, topo: 24, ate: 196 })) + p.num() },
 
   { id: 'niveis', nome: 'Níveis', desenho: (p) => {
@@ -198,7 +202,7 @@ export const MODELOS = [
 
   { id: 'contato', nome: 'Contato', desenho: (p) => p.foto('foto1', 0, 0, 162.75, 210.1)
     + p.cx({ c: 8, n: 5, topo: 22, ate: 110 }, p.t('titulo', 'titulo', 'Chamada final em até duas linhas') + p.t('texto', 'corpo', 'Próximo passo para quem leu', { cls: 'oda-abaixo' }))
-    + p.cx({ c: 8, n: 5, base: 48 }, `<div class="oda-linhas">${contato(p)}</div>`) + p.svg(p.ctx.rec.vertical, X(8), `bottom:${mm(20)}`, 53) },
+    + p.cx({ c: 8, n: 5, base: 48 }, `<div class="oda-linhas">${contato(p)}</div>`) + p.svg(p.ctx.rec.completo, X(8), `bottom:${mm(20)}`, 53) },
 ];
 export const modelo = (id) => MODELOS.find((m) => m.id === id) || MODELOS[2];
 

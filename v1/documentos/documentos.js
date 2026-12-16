@@ -15,7 +15,7 @@
 //     codigo: 'CA-2026-0001',                           // Ficha: aparece nas folhas de continuação
 //     titulo, saudacao, paragrafos: ['…'], fecho,       // titulo: só na Ficha (na padrão, é o assunto)
 //     blocos: [ … ],                                    // opcional, depois dos parágrafos (ver abaixo)
-//     assinaturas: [{ nome, cargo, registro, rubrica }], anexos,
+//     assinaturas: [{ nome, cargo, registro, rubrica, linha }], anexos,   // linha: lugar para assinar à mão (só na padrão)
 //       rubrica (opcional): endereço da imagem das iniciais, que sai abaixo da identificação; 'caixa' = só o
 //       lugar dela, tracejado (prévia: o PNG entra só na emissão); ausente = nada abaixo.
 //   }
@@ -60,8 +60,8 @@ export async function recursos(base = BASE) {
   // os logos são achados pela atribuição, nunca pelo nome
   const logos = marca.nucleos.find((n) => n.marca_mae).logos;
   const logo = async (atribuicao) => limparSvg(await (await ler(logos.find((l) => l.atribuicao === atribuicao).arquivo)).text());
-  const [vertical, horizontal, mao] = await Promise.all(['assinatura_vertical', 'assinatura_horizontal', 'avatar'].map(logo));
-  cache = { marca, vertical, assinatura: horizontal, mao };
+  const [vertical, horizontal, mao, completo] = await Promise.all(['assinatura_vertical', 'assinatura_horizontal', 'avatar', 'completo'].map(logo));
+  cache = { marca, vertical, completo, assinatura: horizontal, mao };
   return cache;
 }
 
@@ -255,11 +255,11 @@ function blocos(doc, padrao) {
   if (doc.saudacao) b.push({ k: 'saudacao', texto: doc.saudacao });
   for (const p of doc.paragrafos || []) if (String(p).trim()) b.push({ texto: String(p).trim() });
   for (const x of doc.blocos || []) b.push(...unidades(x).map((u) => (x?.id ? { ...u, b: x.id } : u)));
-  const ass = (doc.assinaturas || []).filter((a) => a && (a.nome || a.cargo));
+  const ass = (doc.assinaturas || []).filter((a) => a && (a.nome || a.cargo || a.linha));
   if (doc.fecho || ass.length) {
     const nome = (n) => (!n ? '' : padrao ? `${esc(n)}<br>` : `<b>${esc(n)}</b><br>`);
     const html = (doc.fecho ? `<p class="odd-fecho" data-k="fecho">${esc(doc.fecho)}</p>` : '') +
-      (ass.length ? `<div class="odd-assinaturas">${ass.map((a) => `<div>${nome(a.nome)}${[a.cargo, a.registro].filter(Boolean).map(esc).join(padrao ? ' — ' : ' · ')}${rubrica(a)}</div>`).join('')}</div>` : '');
+      (ass.length ? `<div class="odd-assinaturas">${ass.map((a) => `<div${a.linha ? ' class="odd-assina"' : ''}>${nome(a.nome)}${[a.cargo, a.registro].filter(Boolean).map(esc).join(padrao ? ' — ' : ' · ')}${rubrica(a)}</div>`).join('')}</div>` : '');
     b.push({ inteiro: true, assinatura: true, html: padrao ? `<div class="odd-final">${html}</div>` : html });
   }
   if (doc.anexos) {
