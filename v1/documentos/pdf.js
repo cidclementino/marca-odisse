@@ -7,13 +7,14 @@
 //   const blob = await pdf(doc, rec, { jsPDF });
 //
 // `doc` é o mesmo do montador (modelo, campos, blocos, assinaturas…). jsPDF vem de quem chama (a ferramenta
-// já o carrega). A Public Sans em TTF vem daqui mesmo (v1/fontes/). Peso 600 ou mais sai em negrito.
+// já o carrega). A Public Sans e a Coda em TTF vêm daqui mesmo (v1/fontes/). Public Sans de peso 600 ou mais sai em negrito.
 // A página precisa carregar documentos.css (o desenho das folhas).
 
 import { montar, recursos, MEDIDAS } from './documentos.js';
 
 const K = 595.28 / MEDIDAS.L;          // px da folha → pt do A4
-const FONTES = { normal: 'public-sans-400.ttf', bold: 'public-sans-700.ttf' };
+const FONTES = [['Public Sans', 'normal', 'public-sans-400.ttf'], ['Public Sans', 'bold', 'public-sans-700.ttf'], ['Coda', 'bold', 'coda-800.ttf']];
+const METRICAS = { 'Public Sans': { caixa: 1.175, sobe: 0.95 }, Coda: { caixa: 1.42, sobe: 1.037 } }; // caixa da fonte e ascendente, em corpos
 const ESCALA_IMG = 4;                  // logos e rubricas em 4× (nítidos na impressão)
 
 let ttf = null;                        // a fonte em base64, baixada uma vez só
@@ -147,17 +148,18 @@ async function desenharFolha(pdf, folha, fundoPapel) {
     const cs = getComputedStyle(n.parentElement);
     if (cs.visibility === 'hidden') continue;
     const tam = parseFloat(cs.fontSize);
-    const peso = Number(cs.fontWeight) >= 600 ? 'bold' : 'normal';
+    const fonte = /^["']?Coda/.test(cs.fontFamily) ? 'Coda' : 'Public Sans', met = METRICAS[fonte];
+    const peso = fonte === 'Coda' || Number(cs.fontWeight) >= 600 ? 'bold' : 'normal';
     const op = Number(cs.opacity) < 1 ? Number(cs.opacity) : 1;
     let cor = solida(cs.color, fundoPapel) || [20, 20, 20];
     if (op < 1) cor = cor.map((v, i) => Math.round(v * op + fundoPapel[i] * (1 - op)));
     const espaco = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
-    pdf.setFont('Public Sans', peso); pdf.setFontSize(tam * K); pdf.setTextColor(...cor);
+    pdf.setFont(fonte, peso); pdf.setFontSize(tam * K); pdf.setTextColor(...cor);
     for (const l of linhasDe(n)) {
       const texto = transformar(l.texto, cs.textTransform);
-      // linha de base: topo da caixa da fonte + ascendente da Public Sans (0,95 do corpo)
+      // linha de base: topo da caixa da fonte + ascendente dela
       const meioCaixa = l.top + l.height / 2;
-      const linhaBase = meioCaixa - (tam * 1.175) / 2 + tam * 0.95;
+      const linhaBase = meioCaixa - (tam * met.caixa) / 2 + tam * met.sobe;
       const opcoes = { baseline: 'alphabetic' };
       if (espaco) opcoes.charSpace = espaco * K;
       // à direita, a linha encosta na borda (os algarismos do PDF não são tabulares como os da tela)
@@ -179,15 +181,16 @@ export async function pdf(doc, rec, { jsPDF } = {}) {
     await montar(caixa, doc, rec);
     await Promise.all([...caixa.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
     const saida = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
-    ttf = ttf || await Promise.all(Object.entries(FONTES).map(async ([estilo, arquivo]) => [estilo, arquivo, await base64(arquivo)]));
-    for (const [estilo, arquivo, dados] of ttf) { saida.addFileToVFS(arquivo, dados); saida.addFont(arquivo, 'Public Sans', estilo); }
+    ttf = ttf || await Promise.all(FONTES.map(async (f) => [...f, await base64(f[2])]));
+    for (const [familia, estilo, arquivo, dados] of ttf) { saida.addFileToVFS(arquivo, dados); saida.addFont(arquivo, familia, estilo); }
     const folhas = [...caixa.querySelectorAll('.odd-folha')];
     const papel = solida(getComputedStyle(folhas[0]).backgroundColor) || [251, 248, 241];
     for (const [i, f] of folhas.entries()) {
       if (i) saida.addPage('a4', 'portrait');
       await desenharFolha(saida, f, papel);
     }
-    if (doc.titulo || doc.codigo) saida.setProperties({ title: [doc.codigo, doc.titulo].filter(Boolean).join(' · '), creator: 'Odisse' });
+    const nome = doc.identificacao?.assunto || doc.titulo, codigo = doc.identificacao?.codigo || doc.codigo;
+    if (nome || codigo) saida.setProperties({ title: [codigo, nome].filter(Boolean).join(' · '), creator: 'Odisse' });
     return saida.output('blob');
   } finally {
     caixa.remove();
