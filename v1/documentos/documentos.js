@@ -43,9 +43,6 @@ const CORPO = { fonte: 15, linha: 23 };
 const TOPO_MAIUSC = (CORPO.linha - CORPO.fonte * 1.175) / 2 + CORPO.fonte * (0.95 - 0.723); // ≈ 6,09
 const COLUNA = { mao: 56, campos: 160, corpo: 360, esq: 168, x: 264, larg: 474, fimCorpo: 1006, pagina: 1039 };
 const FICHA = { assinatura: 330, respiro: 48, entre: 42 };
-// logos (coordenadas do viewBox de cada arquivo)
-const LOGOTIPO = { vb: [149, 455, 777, 170], topo: 457.07, altura: 164.63 };
-const MAO = { vb: [325, 180, 430, 720] };
 
 // ---- recursos -----------------------------------------------------------------
 let cache = null;
@@ -88,20 +85,30 @@ function svg(no, x, y, larg, alt) {
   Object.assign(s.style, { position: 'absolute', left: px(x), top: px(y), width: px(larg), height: px(alt) });
   return s;
 }
+// Medidas de um logo, lidas do próprio arquivo: o quadro (viewBox) e, dentro dele, o desenho (data-caixa, anotada pelo
+// Universo no envio; sem ela, o quadro inteiro). As posições e os tamanhos abaixo são sempre do desenho, não do quadro.
+function medidas(no) {
+  const ler = (k) => (no.getAttribute(k) || '').trim().split(/[\s,]+/).map(Number);
+  const boa = (m) => m.length === 4 && m.every(Number.isFinite) && m[2] > 0 && m[3] > 0;
+  const vb = ler('viewBox'), c = ler('data-caixa');
+  return { vb, caixa: boa(c) ? c : vb };
+}
+// o quadro posto de modo que o desenho comece em (x, y), na escala k
+const noLugar = (no, { vb, caixa }, x, y, k) => svg(no, x - (caixa[0] - vb[0]) * k, y - (caixa[1] - vb[1]) * k, vb[2] * k, vb[3] * k);
 function logotipo(rec, x, topoMaiusc, larg) {
-  const k = larg / LOGOTIPO.vb[2];
-  return { no: svg(rec.logotipo, x, topoMaiusc - (LOGOTIPO.topo - LOGOTIPO.vb[1]) * k, larg, LOGOTIPO.vb[3] * k), base: topoMaiusc + LOGOTIPO.altura * k };
+  const m = medidas(rec.logotipo), k = larg / m.caixa[2];
+  return { no: noLugar(rec.logotipo, m, x, topoMaiusc, k), base: topoMaiusc + m.caixa[3] * k };
 }
 function mao(rec, x, y, alt) {
-  return svg(rec.mao, x, y, alt * MAO.vb[2] / MAO.vb[3], alt);
+  const m = medidas(rec.mao);
+  return noLugar(rec.mao, m, x, y, alt / m.caixa[3]);
 }
 function assinaturaH(rec, x, topoMaiusc, larg) {
-  const s = rec.assinatura;
-  const vb = s.getAttribute('viewBox').split(/\s+/).map(Number);
-  const k = larg / vb[2];
-  const capTop = Number(s.dataset.topoMaiusculas ?? s.getAttribute('data-topo-maiusculas'));
-  const capH = Number(s.dataset.alturaMaiusculas ?? s.getAttribute('data-altura-maiusculas'));
-  return { no: svg(s, x, topoMaiusc - capTop * k, larg, vb[3] * k), alturaMaiusc: capH * k };
+  const s = rec.assinatura, m = medidas(s), k = larg / m.caixa[2];
+  // topo e altura das maiúsculas, quando o arquivo diz (a partir do topo do quadro); sem isso, as do desenho inteiro
+  const num = (a, padrao) => (s.hasAttribute(a) ? Number(s.getAttribute(a)) : padrao);
+  const desce = num('data-topo-maiusculas', m.caixa[1] - m.vb[1]) - (m.caixa[1] - m.vb[1]);
+  return { no: noLugar(s, m, x, topoMaiusc - desce * k, k), alturaMaiusc: num('data-altura-maiusculas', m.caixa[3]) * k };
 }
 function pontos(folha, ys) {
   for (const x of PONTO_X) for (const y of ys) folha.append(el('div', 'odd-ponto', { left: px(x - 3.5), top: px(y - 3.5) }));
@@ -176,7 +183,8 @@ function folhaFicha(rec, doc, primeira) {
   f.append(el('div', 'odd-abs odd-pequeno', { left: px(M), top: px(rt), width: '220px' }, `${esc(o.nome)}<br>${esc(site(o.sites?.institucional))}`));
   f.append(el('div', 'odd-abs odd-pequeno', { left: '300px', top: px(rt), width: '220px' }, `${esc(o.endereco?.logradouro)}<br>${esc(d.cidade)}`));
   f.append(el('div', 'odd-abs odd-pequeno', { left: '520px', top: px(rt), width: '180px' }, `${esc(o.contato?.telefone)}<br>${esc(o.contato?.email)}`));
-  f.append(mao(rec, L - M - 34 * MAO.vb[2] / MAO.vb[3], rt, 34));
+  const [, , larguraMao, alturaMao] = medidas(rec.mao).caixa;
+  f.append(mao(rec, L - M - 34 * larguraMao / alturaMao, rt, 34));
   const topoTabela = Math.round(M + as.alturaMaiusc + FICHA.respiro);
   const fim = Math.round(rt - 16 - FICHA.respiro);
   let campos = doc.campos || [];
