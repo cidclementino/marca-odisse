@@ -200,7 +200,7 @@
 
   <section id="botoes">
     <h2 data-estilo="titulo-secao">Botões</h2>
-    <p class="intro" data-estilo="introducao">Todo botão com texto tem os cantos boleados em <span id="raio"></span>. O principal é cheio; o secundário, com contorno. Só de ícone, círculo.</p>
+    <p class="intro" data-estilo="introducao">Todo botão com texto tem os cantos boleados em <span id="raio"></span>. O principal é cheio, na cor de acento; o secundário, só com o contorno, na cor do texto. Só de ícone, círculo.</p>
     <div class="bloco botoes">
       <div data-esquema="branco"><span class="bt" data-estilo="botao">Ver projeto</span><span class="bt contorno" data-estilo="botao">Falar no WhatsApp</span></div>
       <div data-esquema="azul"><span class="bt" data-estilo="botao">Ver projeto</span><span class="bt contorno" data-estilo="botao">Falar no WhatsApp</span></div>
@@ -250,7 +250,10 @@ color: var(--texto);</pre></div>
 <pre data-esquema="azul-escuro">&lt;a data-estilo="botao"&gt;…&lt;/a&gt;
 
 border-radius: var(--odisse-raio-botao);</pre></div>
-      <div class="coluna"><h3 data-estilo="subtitulo">6. Ler os dados</h3><p>Nome, contato, endereço e redes.</p>
+      <div class="coluna"><h3 data-estilo="subtitulo">6. Contornar o secundário</h3><p>A linha do botão secundário usa a cor do texto, não o papel Contorno.</p>
+<pre data-esquema="azul-escuro">border: 1px solid var(--texto);
+color: var(--texto);</pre></div>
+      <div class="coluna"><h3 data-estilo="subtitulo">7. Ler os dados</h3><p>Nome, contato, endereço e redes.</p>
 <pre data-esquema="azul-escuro">const odisse = await fetch(
   'https://marca.odisse.com.br/odisse.json'
 ).then(r =&gt; r.json());</pre></div>

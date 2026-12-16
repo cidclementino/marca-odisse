@@ -53,7 +53,7 @@ Estilos de texto: `titulo-pagina`, `titulo-secao`, `subtitulo`, `introducao`, `c
 
 ## Botões
 
-**Todo botão com texto tem os cantos levemente boleados**, em todos os sites: `border-radius: var(--odisse-raio-botao)` (4 px). O estilo `data-estilo="botao"` já traz o boleamento; um botão sem esse estilo usa a variável. Nenhum site escreve o valor: mudou no `marca.css`, mudou em todos. O principal é cheio (`--acento` com `--sobre-acento`); o secundário tem contorno de 1 px. Botões só de ícone continuam em círculo.
+**Todo botão com texto tem os cantos levemente boleados**, em todos os sites: `border-radius: var(--odisse-raio-botao)` (4 px). O estilo `data-estilo="botao"` já traz o boleamento; um botão sem esse estilo usa a variável. Nenhum site escreve o valor: mudou no `marca.css`, mudou em todos. O principal é cheio (`--acento` com `--sobre-acento`). O secundário não tem preenchimento: contorno de 1 px **na cor do texto** (`border: 1px solid var(--texto)`, com `color: var(--texto)`), em todos os esquemas. É uma exceção só do botão secundário: as demais linhas seguem o papel `--contorno`. Botões só de ícone continuam em círculo.
 
 ## Documentos
 
