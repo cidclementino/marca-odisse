@@ -213,13 +213,14 @@ async function comFontes(saida) {
   return saida;
 }
 
-// Apresentação: cada elemento é uma página A4 na horizontal, já na página (fora da vista) e com as fotos carregadas.
-export async function pdfDasPaginas(paginas, { jsPDF, titulo = '' }) {
+// Apresentação e Caderno: cada elemento é uma página A4 (deitada, ou 'portrait' no Caderno), já na página (fora da vista) e com
+// as fotos carregadas.
+export async function pdfDasPaginas(paginas, { jsPDF, titulo = '', orientacao = 'landscape' }) {
   if (!jsPDF) throw new Error('pdf: falta o jsPDF');
   await Promise.all(paginas.flatMap((p) => [...p.querySelectorAll('img')]).map((i) => i.decode().catch(() => {})));
-  const saida = await comFontes(new jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape', compress: true }));
+  const saida = await comFontes(new jsPDF({ unit: 'pt', format: 'a4', orientation: orientacao, compress: true }));
   for (const [i, p] of paginas.entries()) {
-    if (i) saida.addPage('a4', 'landscape');
+    if (i) saida.addPage('a4', orientacao);
     await desenharFolha(saida, p, solida(getComputedStyle(p).backgroundColor) || [255, 255, 255]);
   }
   if (titulo) saida.setProperties({ title: titulo, creator: 'Odisse' });
