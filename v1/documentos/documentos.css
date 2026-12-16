@@ -122,6 +122,7 @@
 .odd-padrao .odd-corpo .odd-tab tr:has(+ tr.odd-total) td { border-bottom-color: var(--texto); }
 .odd-padrao .odd-corpo .odd-fecho { margin: 0 0 24px; }
 .odd-padrao .odd-corpo .odd-assinaturas { flex-direction: column; gap: 24px; padding-top: 0; }
+.odd-padrao .odd-corpo .odd-assina { margin-top: 40px; padding-top: 8px; width: 300px; border-top: 1px solid var(--texto); }
 .odd-padrao .odd-corpo .odd-rubrica-caixa { font: var(--doc-apoio); line-height: 38px; letter-spacing: 0; text-transform: none; border-radius: 0;
   opacity: 1; color: var(--texto-secundario); }
 
