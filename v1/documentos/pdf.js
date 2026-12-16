@@ -9,6 +9,9 @@
 // `doc` é o mesmo do montador (modelo, campos, blocos, assinaturas…). jsPDF vem de quem chama (a ferramenta
 // já o carrega). A Public Sans e a Coda em TTF vêm daqui mesmo (v1/fontes/). Public Sans de peso 600 ou mais sai em negrito.
 // A página precisa carregar documentos.css (o desenho das folhas).
+//
+//   import { pdfDasPaginas } from '…/pdf.js';          // apresentação: páginas já desenhadas (apresentacao.js)
+//   const blob = await pdfDasPaginas(elementos, { jsPDF, titulo });
 
 import { montar, recursos, MEDIDAS } from './documentos.js';
 
@@ -68,6 +71,24 @@ async function imagemDe(no, larg, alt, cor) {
   return c.toDataURL('image/png');
 }
 
+// foto de uma apresentação: o recorte que aparece na moldura, em até 2,5× (a moldura é o elemento pai)
+async function fotoDe(img, moldura) {
+  await img.decode().catch(() => {});
+  const q = img.getBoundingClientRect(), k = Math.min(2.5, Math.max(1, img.naturalWidth / q.width, img.naturalHeight / q.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(moldura.width * k); c.height = Math.round(moldura.height * k);
+  const g = c.getContext('2d');
+  g.fillStyle = getComputedStyle(img.parentElement).getPropertyValue('--fundo').trim() || '#FFFFFF';
+  g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingQuality = 'high';
+  // object-fit e object-position refeitos à mão (q já vem com a aproximação)
+  const nw = img.naturalWidth, nh = img.naturalHeight, cs = getComputedStyle(img);
+  const e = Math[cs.objectFit === 'contain' ? 'min' : 'max'](q.width / nw, q.height / nh);
+  const [x, y] = cs.objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+  g.drawImage(img, (q.left - moldura.left + (q.width - nw * e) * x) * k, (q.top - moldura.top + (q.height - nh * e) * y) * k, nw * e * k, nh * e * k);
+  return c.toDataURL('image/jpeg', 0.86);
+}
+
 // linhas de um nó de texto: agrupa as palavras pela altura em que caíram na folha
 function linhasDe(no) {
   const texto = no.nodeValue;
@@ -81,7 +102,7 @@ function linhasDe(no) {
     if (!rects.length) continue;
     const q = rects[0];
     const ult = linhas[linhas.length - 1];
-    if (ult && Math.abs(ult.top - q.top) < 2) { ult.fim = m.index + m[0].length; ult.right = q.right; }
+    if (ult && Math.abs(ult.top - q.top) < 2 && q.left - ult.right < q.height * 2) { ult.fim = m.index + m[0].length; ult.right = q.right; }
     else linhas.push({ ini: m.index, fim: m.index + m[0].length, left: q.left, right: q.right, top: q.top, height: q.height });
   }
   return linhas.map((l) => ({ ...l, texto: texto.slice(l.ini, l.fim).replace(/\s+/g, ' ') }));
@@ -91,9 +112,10 @@ const transformar = (t, modo) => modo === 'uppercase' ? t.toLocaleUpperCase('pt-
 
 async function desenharFolha(pdf, folha, fundoPapel) {
   const base = folha.getBoundingClientRect();
+  const LARG = folha.offsetWidth, ALT = folha.offsetHeight;
   const X = (v) => (v - base.left) * K, Y = (v) => (v - base.top) * K;
   pdf.setFillColor(...fundoPapel);
-  pdf.rect(0, 0, MEDIDAS.L * K, MEDIDAS.A * K, 'F');
+  pdf.rect(0, 0, LARG * K + 1, ALT * K + 1, 'F');
 
   // caixas: fundos, bordas, pontos
   for (const e of folha.querySelectorAll('*')) {
@@ -133,6 +155,11 @@ async function desenharFolha(pdf, folha, fundoPapel) {
     if (e.tagName.toLowerCase() === 'svg' && e.parentElement.closest('svg')) continue;
     const q = e.getBoundingClientRect();
     if (!q.width || !q.height) continue;
+    if (e.dataset?.enquadro != null) {
+      const c = e.parentElement.getBoundingClientRect();
+      try { pdf.addImage(await fotoDe(e, c), 'JPEG', X(c.left), Y(c.top), c.width * K, c.height * K, undefined, 'FAST'); } catch (err) { console.warn('pdf: foto', err); }
+      continue;
+    }
     const cs = getComputedStyle(e);
     const cor = solida(cs.color, fundoPapel) || [20, 20, 20];
     try {
@@ -168,6 +195,30 @@ async function desenharFolha(pdf, folha, fundoPapel) {
       pdf.text(texto, X(direita ? l.right : l.left), Y(linhaBase), opcoes);
     }
   }
+
+  // endereços (contato): o texto já foi desenhado; aqui só a área que se clica
+  for (const a of folha.querySelectorAll('a[href]')) {
+    for (const q of a.getClientRects()) pdf.link(X(q.left), Y(q.top), q.width * K, q.height * K, { url: a.href });
+  }
+}
+
+async function comFontes(saida) {
+  ttf = ttf || await Promise.all(FONTES.map(async (f) => [...f, await base64(f[2])]));
+  for (const [familia, estilo, arquivo, dados] of ttf) { saida.addFileToVFS(arquivo, dados); saida.addFont(arquivo, familia, estilo); }
+  return saida;
+}
+
+// Apresentação: cada elemento é uma página A4 na horizontal, já na página (fora da vista) e com as fotos carregadas.
+export async function pdfDasPaginas(paginas, { jsPDF, titulo = '' }) {
+  if (!jsPDF) throw new Error('pdf: falta o jsPDF');
+  await Promise.all(paginas.flatMap((p) => [...p.querySelectorAll('img')]).map((i) => i.decode().catch(() => {})));
+  const saida = await comFontes(new jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape', compress: true }));
+  for (const [i, p] of paginas.entries()) {
+    if (i) saida.addPage('a4', 'landscape');
+    await desenharFolha(saida, p, solida(getComputedStyle(p).backgroundColor) || [255, 255, 255]);
+  }
+  if (titulo) saida.setProperties({ title: titulo, creator: 'Odisse' });
+  return saida.output('blob');
 }
 
 export async function pdf(doc, rec, { jsPDF } = {}) {
@@ -180,9 +231,7 @@ export async function pdf(doc, rec, { jsPDF } = {}) {
   try {
     await montar(caixa, doc, rec);
     await Promise.all([...caixa.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
-    const saida = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
-    ttf = ttf || await Promise.all(FONTES.map(async (f) => [...f, await base64(f[2])]));
-    for (const [familia, estilo, arquivo, dados] of ttf) { saida.addFileToVFS(arquivo, dados); saida.addFont(arquivo, familia, estilo); }
+    const saida = await comFontes(new jsPDF({ unit: 'pt', format: 'a4', compress: true }));
     const folhas = [...caixa.querySelectorAll('.odd-folha')];
     const papel = solida(getComputedStyle(folhas[0]).backgroundColor) || [251, 248, 241];
     for (const [i, f] of folhas.entries()) {

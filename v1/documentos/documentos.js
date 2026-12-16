@@ -19,6 +19,10 @@
 //       rubrica (opcional): endereço da imagem das iniciais, que sai abaixo da identificação; 'caixa' = só o
 //       lugar dela, tracejado (prévia: o PNG entra só na emissão); ausente = nada abaixo.
 //   }
+// Texto em negrito: **trecho**, dentro de qualquer parágrafo, item, nota ou célula. `quebras: true` = as quebras de
+// linha dentro do parágrafo valem (documentos escritos na folha); sem ele, viram espaço.
+// Para quem edita na folha: cada peça sai com data-k (interlocutor, saudacao, fecho, anexos, assunto, referencia, local,
+// data, tipo, codigo) ou data-b (o `id` do bloco); um parágrafo partido entre folhas repete o data-b.
 // Folha padrão: todos os documentos de texto (cartas, propostas, contratos, balanços, folha em branco). A identificação
 // não tem rótulos e segue uma ordem: 1 interlocutor (abre a coluna do texto); na lateral, 2 assunto, 3 referência,
 // 4 local, data e validade, 5 tipo e código. Item vazio não aparece, e o seguinte toma o lugar dele. `data` em
@@ -80,6 +84,13 @@ const el = (tag, cls, estilo = {}, html) => {
 };
 const px = (n) => `${Math.round(n * 100) / 100}px`;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// texto com **negrito** → HTML; e o corte de um texto em duas partes sem deixar o negrito aberto
+export const rico = (t) => esc(t).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
+function cortar(pedacos, n) {
+  let a = pedacos.slice(0, n).join('').replace(/\s+$/, ''), b = pedacos.slice(n).join('').replace(/^\s+/, '');
+  if ((a.match(/\*\*/g) || []).length % 2) { a += '**'; b = '**' + b; }
+  return [a, b];
+}
 const site = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 function svg(no, x, y, larg, alt) {
@@ -157,6 +168,7 @@ function identificacaoDe(doc) {
 function folhaPadrao(rec, doc, primeira) {
   const P = PADRAO, f = novaFolha();
   f.classList.add('odd-padrao');
+  if (doc.quebras) f.classList.add('odd-quebras');
   estilosDaMarca(f, rec);
   const mv = medidas(rec.vertical);
   f.append(noLugar(rec.vertical, mv, P.m, P.m, P.logo / mv.caixa[2]));
@@ -167,11 +179,11 @@ function folhaPadrao(rec, doc, primeira) {
     [e.logradouro, [cidade, e.cep && `CEP ${e.cep}`].filter(Boolean).join('. '), c.telefone, c.email].filter(Boolean).map(esc).join('<br>')));
   if (doc.miolo !== 'vazio') {
     const d = identificacaoDe(doc);
-    const itens = (primeira ? [d.referencia, [d.local, dataDaFolha(d.data), d.validade], [d.tipo, d.codigo]] : [d.codigo])
-      .map((x) => [x].flat().filter(Boolean).join('\n')).filter(Boolean);
+    const itens = (primeira ? [['referencia'], ['local', 'data', 'validade'], ['tipo', 'codigo']] : [['codigo']])
+      .map((ks) => ks.map((k) => [k, k === 'data' ? dataDaFolha(d[k]) : d[k]]).filter(([, v]) => v)).filter((x) => x.length);
     const lat = el('div', 'odd-abs odd-lateral', { left: px(P.m), top: px(P.topo), width: px(P.lateral) });
-    if (primeira && d.assunto) lat.append(el('h1', 'odd-doc-titulo', {}, esc(d.assunto)));
-    for (const t of itens) lat.append(el('div', 'odd-apoio', {}, esc(t)));
+    if (primeira && d.assunto) { const h = el('h1', 'odd-doc-titulo', {}, esc(d.assunto)); h.dataset.k = 'assunto'; lat.append(h); }
+    for (const x of itens) lat.append(el('div', 'odd-apoio', {}, x.map(([k, v]) => `<div data-k="${k}">${esc(v)}</div>`).join('')));
     f._corpo = el('div', 'odd-corpo', { left: px(P.x), width: px(P.larg), top: px(P.topo), height: px(P.fim - P.topo) });
     f.append(lat, f._corpo);
   }
@@ -238,20 +250,20 @@ function folhaFicha(rec, doc, primeira) {
 //   { tabela, linhas }           tabela: quebra entre linhas e repete o cabeçalho na folha seguinte
 function blocos(doc, padrao) {
   const b = [];
-  if (padrao) { const d = identificacaoDe(doc); if (d.interlocutor) b.push({ texto: String(d.interlocutor).trim(), cls: 'odd-linhas' }); }
+  if (padrao) { const d = identificacaoDe(doc); if (d.interlocutor) b.push({ k: 'interlocutor', texto: String(d.interlocutor).trim(), cls: 'odd-linhas' }); }
   else if (doc.titulo) b.push({ html: `<h1 class="odd-titulo">${esc(doc.titulo)}</h1>`, inteiro: true, comProximo: true });
-  if (doc.saudacao) b.push({ texto: doc.saudacao });
+  if (doc.saudacao) b.push({ k: 'saudacao', texto: doc.saudacao });
   for (const p of doc.paragrafos || []) if (String(p).trim()) b.push({ texto: String(p).trim() });
-  for (const x of doc.blocos || []) b.push(...unidades(x));
+  for (const x of doc.blocos || []) b.push(...unidades(x).map((u) => (x?.id ? { ...u, b: x.id } : u)));
   const ass = (doc.assinaturas || []).filter((a) => a && (a.nome || a.cargo));
   if (doc.fecho || ass.length) {
     const nome = (n) => (!n ? '' : padrao ? `${esc(n)}<br>` : `<b>${esc(n)}</b><br>`);
-    const html = (doc.fecho ? `<p class="odd-fecho">${esc(doc.fecho)}</p>` : '') +
+    const html = (doc.fecho ? `<p class="odd-fecho" data-k="fecho">${esc(doc.fecho)}</p>` : '') +
       (ass.length ? `<div class="odd-assinaturas">${ass.map((a) => `<div>${nome(a.nome)}${[a.cargo, a.registro].filter(Boolean).map(esc).join(padrao ? ' — ' : ' · ')}${rubrica(a)}</div>`).join('')}</div>` : '');
     b.push({ inteiro: true, assinatura: true, html: padrao ? `<div class="odd-final">${html}</div>` : html });
   }
   if (doc.anexos) {
-    if (padrao) b.push({ texto: `Anexos: ${String(doc.anexos).split('\n').map((x) => x.trim()).filter(Boolean).join(', ')}`, cls: 'odd-nota' });
+    if (padrao) b.push({ k: 'anexos', texto: `Anexos: ${String(doc.anexos).split('\n').map((x) => x.trim()).filter(Boolean).join(', ')}`, cls: 'odd-nota' });
     else b.push({ inteiro: true, html: `<div class="odd-anexos"><b>Anexos</b>\n${esc(doc.anexos)}</div>` });
   }
   // na padrão, a linha em negrito apresenta o que vem depois: não fica sozinha na base da folha
@@ -259,8 +271,8 @@ function blocos(doc, padrao) {
   return b;
 }
 const limpo = (t) => String(t ?? '').trim();
-const itensDe = (itens, numerada) => (itens || []).map(limpo).filter(Boolean)
-  .map((t, i) => ({ texto: t, cls: 'odd-item', marca: numerada ? `${i + 1}.` : '–' }));
+const itensDe = (itens, numerada, inicio = 1) => (itens || []).map(limpo).filter(Boolean)
+  .map((t, i) => ({ texto: t, cls: 'odd-item', marca: numerada ? `${i + inicio}.` : '–' }));
 function unidades(x) {
   if (x == null) return [];
   if (typeof x === 'string') return limpo(x) ? [{ texto: limpo(x) }] : [];
@@ -268,14 +280,14 @@ function unidades(x) {
     case 'paragrafo': return limpo(x.texto) ? [{ texto: limpo(x.texto), cls: x.negrito ? 'odd-negrito' : '' }] : [];
     case 'nota': return limpo(x.texto) ? [{ texto: limpo(x.texto), cls: 'odd-nota' }] : [];
     case 'secao': return limpo(x.texto) ? [{ html: `<h2 class="odd-secao">${esc(limpo(x.texto))}</h2>`, inteiro: true, comProximo: true }] : [];
-    case 'lista': return itensDe(x.itens, x.numerada);
+    case 'lista': return itensDe(x.itens, x.numerada, x.inicio);
     case 'clausula': {
       const cab = [x.numero ? `<span class="odd-num">${esc(limpo(x.numero))}</span>` : '', esc(limpo(x.titulo))].filter(Boolean).join(' – ');
       const corpo = [...(x.paragrafos || []).map(limpo).filter(Boolean).map((t) => ({ texto: t })), ...itensDe(x.itens, x.numerada)];
       return [...(cab ? [{ html: `<h3 class="odd-clausula">${cab}</h3>`, inteiro: true, comProximo: true }] : []), ...corpo];
     }
     case 'tabela': {
-      const linhas = (x.linhas || []).map((c) => ({ c }));
+      const linhas = (x.linhas || []).map((c, i) => ({ c, i }));
       if (x.total) linhas.push({ c: x.total, total: true });
       return linhas.length ? [{ tabela: x, linhas }] : [];
     }
@@ -293,7 +305,9 @@ function pDe(bl, texto = bl.texto) {
   const p = el('p', bl.cls || '');
   if (bl.continua) p.classList.add('odd-continua');
   if (bl.marca && !bl.continua) p.append(el('span', 'odd-marca', {}, esc(bl.marca)));
-  const s = document.createElement('span'); s.textContent = texto; p.append(s);
+  const s = document.createElement('span'); s.innerHTML = rico(texto); p.append(s);
+  if (bl.b) p.dataset.b = bl.b;
+  if (bl.k) p.dataset.k = bl.k;
   p._txt = s;
   return p;
 }
@@ -301,13 +315,14 @@ function pDe(bl, texto = bl.texto) {
 const ALINHA = { direita: 'odd-dir', centro: 'odd-centro' };
 function tabelaDe(t) {
   const tb = el('table', 'odd-tab');
+  if (t.id) tb.dataset.b = t.id;
   const cols = t.colunas || [];
   if (cols.some((c) => c.largura)) {
     const cg = document.createElement('colgroup');
     cols.forEach((c) => { const col = document.createElement('col'); if (c.largura) col.style.width = typeof c.largura === 'number' ? px(c.largura) : c.largura; cg.append(col); });
     tb.append(cg); tb.style.tableLayout = 'fixed';
   }
-  if (cols.some((c) => c.titulo)) {
+  if (t.cabecalho || cols.some((c) => c.titulo)) {
     const th = document.createElement('thead');
     th.innerHTML = `<tr>${cols.map((c) => `<th class="${ALINHA[c.alinhar] || ''}">${esc(c.titulo)}</th>`).join('')}</tr>`;
     tb.append(th);
@@ -319,11 +334,12 @@ function tabelaDe(t) {
 function linhaDe(tb, l) {
   const tr = document.createElement('tr');
   if (l.total) tr.className = 'odd-total';
+  if (l.i != null) tr.dataset.l = l.i;
   const n = Math.max(tb._cols.length, l.c.length);
   for (let i = 0; i < n; i++) {
     const td = document.createElement('td');
     const cl = ALINHA[tb._cols[i]?.alinhar]; if (cl) td.className = cl;
-    td.textContent = l.c[i] ?? '';
+    td.innerHTML = rico(l.c[i] ?? '');
     tr.append(td);
   }
   tb.tBodies[0].append(tr);
@@ -331,7 +347,7 @@ function linhaDe(tb, l) {
 }
 const noDe = (bl) => {
   if (bl.tabela) { const tb = tabelaDe(bl.tabela); bl.linhas.slice(0, 2).forEach((l) => linhaDe(tb, l)); return tb; }
-  if (bl.html) { const d = el('div'); d.innerHTML = bl.html; return d.childElementCount === 1 ? d.firstElementChild : d; }
+  if (bl.html) { const d = el('div'); d.innerHTML = bl.html; const x = d.childElementCount === 1 ? d.firstElementChild : d; if (bl.b) x.dataset.b = bl.b; return x; }
   return pDe(bl);
 };
 const transborda = (c) => c.scrollHeight > c.clientHeight + 0.5;
@@ -410,17 +426,18 @@ export async function montar(alvo, doc, rec) {
       no.remove();
       if (bl.texto) {
         // parte do parágrafo que cabe nesta folha
-        const palavras = bl.texto.split(/\s+/);
+        const palavras = bl.texto.match(/\S+\s*/g) || [];
         const p = pDe(bl, ''); corpo.append(p);
         let lo = 0, hi = palavras.length;
         while (lo < hi) {
           const meio = Math.ceil((lo + hi) / 2);
-          p._txt.textContent = palavras.slice(0, meio).join(' ');
+          p._txt.innerHTML = rico(cortar(palavras, meio)[0]);
           if (transborda(corpo)) hi = meio - 1; else lo = meio;
         }
         if (lo >= 3 || (lo > 0 && corpo.childElementCount === 1)) {
-          p._txt.textContent = palavras.slice(0, lo).join(' ');
-          fila.unshift({ ...bl, texto: palavras.slice(lo).join(' '), continua: true });
+          const [fica, segue] = cortar(palavras, lo);
+          p._txt.innerHTML = rico(fica);
+          fila.unshift({ ...bl, texto: segue, continua: true });
         } else {
           p.remove();
           fila.unshift(bl);

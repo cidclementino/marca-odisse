@@ -98,6 +98,8 @@
 
 /* distâncias: uma linha entre parágrafos; o que pertence ao bloco de cima fica mais perto dele */
 .odd-padrao .odd-corpo { gap: 0; font: var(--doc-corpo); }
+.odd-padrao.odd-quebras .odd-corpo { text-wrap: wrap; }
+.odd-padrao.odd-quebras .odd-corpo > p { white-space: pre-wrap; }
 .odd-padrao .odd-corpo > * + * { margin-top: 24px; }
 .odd-padrao .odd-corpo > * + .odd-secao { margin-top: 36px; }
 .odd-padrao .odd-corpo > * + .odd-tab, .odd-padrao .odd-corpo > * + .odd-nota { margin-top: 12px; }
@@ -114,6 +116,7 @@
 .odd-padrao .odd-corpo .odd-tab { font: var(--doc-apoio); font-variant-numeric: tabular-nums; }
 .odd-padrao .odd-corpo .odd-tab th { font: var(--doc-rotulo); color: var(--texto-secundario); letter-spacing: .04em; padding: 7px 8px; }
 .odd-padrao .odd-corpo .odd-tab td { padding: 7px 8px; border-bottom-color: var(--contorno); }
+.odd-padrao .odd-corpo .odd-tab :is(th, td)::after { content: '\200b'; } /* linha vazia também tem altura */
 .odd-padrao .odd-corpo .odd-tab :is(th, td):first-child { padding-left: 0; }
 .odd-padrao .odd-corpo .odd-tab :is(th, td):last-child { padding-right: 0; }
 .odd-padrao .odd-corpo .odd-tab tr:has(+ tr.odd-total) td { border-bottom-color: var(--texto); }
