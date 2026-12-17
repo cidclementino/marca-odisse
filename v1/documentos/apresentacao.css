@@ -24,6 +24,7 @@
 .oda-capa { font: var(--apr-capa); text-transform: uppercase; }
 .oda-titulo { font: var(--apr-titulo); text-transform: uppercase; }
 .oda-sub { font: var(--doc-subtitulo); }
+.oda-entrada { font: var(--doc-subtitulo); font-weight: 400; }
 .oda-corpo { font: var(--doc-corpo); }
 .oda-apoio { font: var(--doc-apoio); }
 .oda-rotulo { font: var(--doc-rotulo); letter-spacing: .04em; text-transform: uppercase; }
@@ -97,6 +98,9 @@
 .oda-amb.is-cheio > .oda-item { padding: 3px 0; }
 
 /* ---- tabela */
+.oda-ao-lado { padding-right: 12px; }
+.oda-ao-lado > .oda-titulo + * { margin-top: 20px; }
+.oda-ao-lado > .oda-entrada + * { margin-top: 16px; }
 .oda-tabela { font-variant-numeric: tabular-nums; }
 .oda-tl { display: grid; grid-template-columns: var(--cols); gap: 18.9px; padding: 13px 0; border-bottom: 1px solid var(--contorno); }
 .oda-tcab { padding: 10px 0; border-bottom-color: var(--texto); align-items: end; }

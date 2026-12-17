@@ -65,6 +65,20 @@ export async function recursos(base = BASE) {
   return cache;
 }
 
+// os núcleos da Marca, na ordem dela e com a marca-mãe primeiro: [{ id, nome, descricao, link, esquema, avatar }]. À parte de
+// recursos() porque só a página Núcleos precisa deles. O esquema é o principal do núcleo; o da mãe é o secundário, como nas
+// capas, porque o principal é o do próprio papel.
+let nucleosLidos = null;
+export const lerNucleos = (base = BASE) => (nucleosLidos ||= (async () => {
+  const { marca: m } = await recursos(base), mae = m.nucleos.find((n) => n.marca_mae);
+  return Promise.all([mae, ...m.nucleos.filter((n) => n !== mae)].map(async (n) => {
+    const peca = n.logos.find((l) => l.atribuicao === 'avatar') || n.logos[0];
+    const link = n === mae ? m.sites.institucional : n.sites.map((k) => m.sites[k]).concat(n.redes.map((k) => m.redes[k])).find(Boolean) || '';
+    const avatar = peca ? await fetch(base + peca.arquivo).then((r) => (r.ok ? r.text() : null)).then((t) => t && limparSvg(t), () => null) : null;
+    return { id: n.id, nome: n.nome, descricao: n.descricao || '', link, esquema: (n === mae ? n.esquemas.secundario : n.esquemas.principal) || mae.esquemas.principal, avatar };
+  }));
+})().catch((e) => { nucleosLidos = null; throw e; }));
+
 function limparSvg(t) {
   const doc = new DOMParser().parseFromString(t, 'image/svg+xml');
   const s = doc.documentElement;

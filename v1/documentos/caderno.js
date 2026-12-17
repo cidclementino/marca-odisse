@@ -9,14 +9,19 @@
 // A página é a mesma das apresentações (apresentacao.js): { id, modelo, variante, fundo, abre, campos, listas, fotos }.
 // Nos modelos de texto corrido (`fluxo`: abertura e texto) ela ocupa quantas folhas precisar. O texto são blocos, em
 // listas.blocos: { id, tipo, texto, lat, modo }
-//   tipo   texto · item · numero · nota · citacao · imagem (foto em fotos[id]; larga, alta) · tabela (cols, tab, total)
+//   tipo   texto · item · numero · nota · citacao · imagem (foto em fotos[id]; larga, alta)
+//          tabela (cols, tab, total; titulo e nota saem quando existem; forte = primeira coluna em negrito)
+//          caixa: item de verificação (feito = marcado; nota = a explicação, menor)
+//          trecho: texto pronto para copiar, num fundo claro; os seguidos, sem lateral, formam um só, com a conta de letras ao lado
 //   lat    o que fica na lateral, ao lado do bloco; modo 'nota' = apoio, sem modo = subtítulo. Na imagem é a legenda.
 // Quantas folhas cada página ocupa só se sabe desenhando: medir(paginas, ctx) antes de pedir o índice ou os números.
+//
+// A página Núcleos precisa de ctx.rec.nucleos: rec.nucleos = await lerNucleos(), de documentos.js.
 //
 // Estilos de texto: os da marca; Cad_citação (Coda 22/32) em caderno.css. Grade: três módulos de 222 px, 24 px entre eles.
 
 import { rico, cortar } from './documentos.js';
-import { pecas, vestir, contato, nomeDaSecao, idNovo, itensDaLista as itensApr } from './apresentacao.js';
+import { pecas, vestir, contato, colunas, nomeDaSecao, idNovo, itensDaLista as itensApr } from './apresentacao.js';
 
 export { nomeDaSecao, idNovo };
 export const L = 794, A = 1123, VAO = 24;
@@ -26,6 +31,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const dois = (n) => String(n).padStart(2, '0');
 const limpo = (t) => String(t ?? '').replace(/\*\*([\s\S]+?)\*\*/g, '$1');
 const cheio = (v) => String(v ?? '').trim();
+const endereco = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 const rot = (...r) => r.map((rotulo) => ({ rotulo }));
 const vazios = (n) => Array.from({ length: n }, () => ({}));
@@ -133,6 +139,20 @@ export const MODELOS = [
       + p.cx({ c: 1, larg: 206, topo: 96, ate: 800 }, p.t('titulo', 'titulo', 'Título das etapas')) + p.cx({ c: 1, larg: 198, base: 78, desde: 800 }, p.t('texto', 'corpo', 'O que vale para todas'))
       + p.cx({ c: 2, n: 2, topo: 96 }, `<div class="odc-etapas${v === 'b' ? ' sem-numero' : ''}${l.itens.length > 6 ? ' is-cheio' : ''}">${l.html}</div>`) + num(p);
   } },
+  // os núcleos que existirem na Marca, com o que está escrito lá; a altura de cada faixa se divide entre eles
+  { id: 'nucleos', nome: 'Núcleos', grupo: GRUPOS[3], daMarca: true, desenho: (p) => {
+    const ns = p.ctx.rec.nucleos || [], y = 263, alt = (A - y) / (ns.length || 1), lado = Math.min(112, Math.round(alt * 0.56));
+    const avatar = (no) => {
+      if (!no) return '';
+      const s = no.cloneNode(true), q = (no.getAttribute('data-caixa') || no.getAttribute('viewBox')).trim().split(/[\s,]+/).map(Number), k = lado / Math.max(q[2], q[3]);
+      s.setAttribute('viewBox', q.join(' ')); s.setAttribute('style', `width:${Math.round(q[2] * k * 10) / 10}px;height:${Math.round(q[3] * k * 10) / 10}px`);
+      return s.outerHTML;
+    };
+    return topo(p) + daSecao(p) + p.cx({ c: 1, n: 3, topo: 83, ate: 140 }, p.t('titulo', 'titulo', 'Título dos núcleos')) + p.cx({ c: 2, n: 2, topo: 147, ate: 250 }, p.t('texto', 'intro', 'O que eles têm em comum, em até três linhas'))
+      + ns.map((n, i) => { const t = Math.round(y + i * alt), h = Math.round(y + (i + 1) * alt) - t;
+        return `<div class="odc-faixa" data-esquema="${esc(n.esquema)}" style="top:${t}px;height:${h}px">${avatar(n.avatar)}</div>`
+          + p.cx({ c: 2, n: 2, topo: t, ate: t + h, cls: `odc-nucleo${alt < 165 ? ' is-cheio' : ''}` }, p.fixo('sub', esc(n.nome)) + (p.fixo('corpo', esc(n.descricao)) || (p.editar ? p.fixo('corpo', 'Sem texto na Marca', 'oda-sec') : '')) + p.fixo('apoio', esc(endereco(n.link)), 'oda-sec')); }).join('') + num(p);
+  } },
   { id: 'equipe', nome: 'Equipe', grupo: GRUPOS[3], desenho: (p) => {
     const y = tem(p) ? 600 : 83;
     return p.foto('foto1', 0, 0, L, 560) + (tem(p) ? '' : topo(p) + daSecao(p)) + p.cx({ c: 1, n: 3, topo: y, ate: y + 42 }, p.t('titulo', 'titulo', 'Quem responde pelo projeto'))
@@ -142,7 +162,7 @@ export const MODELOS = [
 ];
 export const modelo = (id) => MODELOS.find((m) => m.id === id) || MODELOS.find((m) => m.id === 'texto');
 export const doGrupo = (g) => MODELOS.filter((m) => m.grupo === g);
-export const novoBloco = (tipo = 'texto', extra = {}) => ({ id: idNovo().replace('p', 'b'), tipo, ...(tipo === 'tabela' ? { cols: [{ t: '' }, { t: '' }, { t: '' }], tab: [['', '', ''], ['', '', '']] } : { texto: '' }), ...extra });
+export const novoBloco = (tipo = 'texto', extra = {}) => ({ id: idNovo().replace('p', 'b'), tipo, ...(tipo === 'tabela' ? { titulo: '', forte: true, cols: [{ t: '' }, { t: '' }, { t: '' }], tab: [['', '', ''], ['', '', '']] } : { texto: '' }), ...extra });
 export const novaPagina = (id, extra = {}) => ({ id: idNovo(), modelo: id, variante: 'a', fundo: modelo(id).fundo || 'principal', abre: null, campos: {},
   listas: modelo(id).fluxo ? { blocos: [novoBloco()] } : {}, fotos: {}, ...extra });
 
@@ -178,19 +198,34 @@ function unidades(p, pag) {
       const cols = b.cols || [], linhas = (b.tab || []).map((r, l) => ({ r, l })).filter(({ r }) => p.modo !== 'final' || r.some(cheio));
       if (p.modo === 'final' && !linhas.length) return;
       const larg = cols.map((x, j) => Math.min(34, Math.max(9, cheio(x.t).length * 1.2, ...(b.tab || []).map((r) => limpo(r[j]).length))));
-      const cel = (ch, j, estilo, ph, v) => p.t(`${c}.${ch}`, estilo, ph, { valor: v || '', cls: `${cols[j].dir ? 'oda-dir' : ''}${estilo === 'rotulo' ? ' oda-sec' : ''}`.trim() }) || '<div></div>';
-      const fila = (cls, cels) => `<div class="odc-tl ${cls}" style="--cols:${larg.map((x) => `minmax(0, ${x}fr)`).join(' ')}">${cels}</div>`;
+      const cel = (ch, j, estilo, ph, v) => p.t(`${c}.${ch}`, estilo, ph, { valor: v || '', cls: `${cols[j].dir ? 'oda-dir' : ''}${estilo === 'rotulo' ? ' oda-sec' : b.forte && !j ? ' oda-forte' : ''}`.trim() }) || '<div></div>';
+      const fila = (cls, cels) => `<div class="odc-tl ${cls}" style="--cols:${colunas(larg, cols.map((x) => x.t), b.tab || [], W(3) - 24 * cols.length)}">${cels}</div>`;
       const cab = cols.some((x) => cheio(x.t)) || p.modo !== 'final' ? fila('is-cab', cols.map((x, j) => cel(`h${j}`, j, 'rotulo', 'Coluna', x.t)).join('')) : '';
-      if (cab) us.push({ el: marca(el(cab)), com: true, abre: true });
-      linhas.forEach(({ r, l }, k) => us.push({ cab, abre: !cab && !k, com: b.total && k === linhas.length - 2, el: marca(el(fila(b.total && k === linhas.length - 1 ? 'is-total' : b.total && k === linhas.length - 2 ? 'is-antes' : '', cols.map((x, j) => cel(`r${l}c${j}`, j, 'corpo', 'Texto', r[j])).join('')))) }));
+      // título e nota: no editor aparecem quando a tabela os tem, mesmo vazios; na folha pronta, só escritos
+      const tit = b.titulo != null && p.t(`${c}.titulo`, 'sub', 'Título da tabela', { valor: b.titulo, uma: true }), nota = b.nota != null && p.t(`${c}.nota`, 'apoio', 'Fonte, ressalva ou revisão', { valor: b.nota, cls: 'oda-sec' });
+      if (tit) us.push({ el: marca(el(`<div class="odc-tt">${tit}</div>`)), com: true, abre: true });
+      if (cab) us.push({ el: marca(el(cab)), com: true, abre: !tit });
+      linhas.forEach(({ r, l }, k) => us.push({ cab, abre: !cab && !tit && !k, com: (b.total && k === linhas.length - 2) || (!!nota && k === linhas.length - 1), el: marca(el(fila(b.total && k === linhas.length - 1 ? 'is-total' : b.total && k === linhas.length - 2 ? 'is-antes' : '', cols.map((x, j) => cel(`r${l}c${j}`, j, 'corpo', 'Texto', r[j])).join('')))) }));
+      if (nota) us.push({ el: marca(el(`<div class="odc-tn">${nota}</div>`)) });
       return;
     }
-    if (p.modo === 'final' && !cheio(b.texto) && !cheio(b.lat)) return;
+    if (p.modo === 'final' && !cheio(b.texto) && !cheio(b.lat) && !(b.tipo === 'caixa' && cheio(b.nota))) return;
+    const junto = !cheio(b.lat) && bs[i - 1]?.tipo === b.tipo; // continua o grupo de cima
+    if (b.tipo === 'caixa') {
+      const quadro = `<span class="odc-caixa"${editar ? ` data-feito="${i}" title="${b.feito ? 'Desmarcar' : 'Marcar como feito'}"` : ''}><svg viewBox="0 0 16 16" role="img" aria-label="${b.feito ? 'Feito' : 'A fazer'}"><rect x=".75" y=".75" width="14.5" height="14.5" fill="${b.feito ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5"/>${b.feito ? '<path d="M4.5 8.2l2.5 2.5 4.6-5.2" fill="none" stroke="var(--fundo)" stroke-width="1.8"/>' : ''}</svg></span>`;
+      us.push({ el: marca(el(`<div class="odc-fil is-caixa${junto ? ' is-junto' : ''}"><div class="odc-lat">${(!i ? legenda : '') + lat('Subtítulo ou nota')}</div><div class="odc-txt">${quadro}<div>${p.t(`${c}.texto`, 'corpo', 'Item a verificar', { valor: b.texto ?? '' })}${p.t(`${c}.nota`, 'apoio', 'Explicação, se precisar', { valor: b.nota ?? '', cls: 'oda-sec odc-nota' })}</div></div></div>`)) });
+      return;
+    }
+    let conta = '';
+    if (b.tipo === 'trecho' && !junto) {
+      let z = i, tam = 0; do { tam += limpo(bs[z].texto).trim().length + (z > i ? 1 : 0); z++; } while (bs[z]?.tipo === 'trecho' && !cheio(bs[z].lat));
+      if (tam) conta = `<div class="oda-t oda-apoio oda-sec odc-conta">${tam.toLocaleString('pt-BR')} ${tam === 1 ? 'caractere' : 'caracteres'}</div>`;
+    }
     if (b.tipo === 'citacao') { us.push({ el: marca(el(`<div class="odc-cita">${p.t(`${c}.texto`, 'citacao', 'Citação ou destaque', { valor: b.texto ?? '' })}</div>`)) }); return; }
     const item = b.tipo === 'item' || b.tipo === 'numero', estilo = b.tipo === 'nota' ? 'apoio' : 'corpo', todo = String(b.texto ?? '');
     const faz = (texto, continua = false) => {
-      const t = p.t(`${c}.texto`, estilo, item ? 'Item da lista' : 'Escreva aqui', { valor: texto, cls: b.tipo === 'nota' ? 'oda-sec' : '' }) || `<div class="oda-t oda-${estilo}"></div>`;
-      const x = marca(el(`<div class="odc-fil${item ? ' is-item' : ''}${!continua && cheio(b.lat) && b.modo !== 'nota' ? ' is-novo' : ''}"><div class="odc-lat">${continua ? '' : (!i ? legenda : '') + lat('Subtítulo ou nota')}</div><div class="odc-txt">${item ? `<div class="odc-item"><span class="odc-marca">${continua ? '' : b.tipo === 'numero' ? `${n0}.` : '–'}</span>${t}</div>` : t}</div></div>`));
+      const t = p.t(`${c}.texto`, estilo, item ? 'Item da lista' : b.tipo === 'trecho' ? 'Texto pronto para copiar' : 'Escreva aqui', { valor: texto, cls: b.tipo === 'nota' ? 'oda-sec' : '' }) || `<div class="oda-t oda-${estilo}"></div>`;
+      const x = marca(el(`<div class="odc-fil${item ? ' is-item' : ''}${b.tipo === 'trecho' ? ` is-trecho${junto && !continua ? ' is-junto' : ''}` : ''}${!continua && cheio(b.lat) && b.modo !== 'nota' ? ' is-novo' : ''}"><div class="odc-lat">${continua ? '' : (!i ? legenda : '') + lat('Subtítulo ou nota') + conta}</div><div class="odc-txt">${item ? `<div class="odc-item"><span class="odc-marca">${continua ? '' : b.tipo === 'numero' ? `${n0}.` : '–'}</span>${t}</div>` : t}</div></div>`));
       x._txt = x.querySelector('.odc-txt .oda-t');
       return x;
     }, n0 = n;
@@ -289,7 +324,7 @@ export function conferirPagina(el) {
 
 // ---- só o texto ------------------------------------------------------------------------
 // O caderno sem o desenho, para colar num e-mail ou mandar à imprensa: [{ t: 'h1' | 'h2' | 'h3' | 'p' | 'li' | 'ol' | 'tr', texto | cels }]
-export function soTexto(paginas) {
+export function soTexto(paginas, rec) {
   const out = [], por = (t, texto) => { if (cheio(texto)) out.push({ t, texto: String(texto).trim() }); };
   for (const p of paginas) {
     const c = p.campos || {}, l = (k) => p.listas?.[k] || [];
@@ -298,11 +333,14 @@ export function soTexto(paginas) {
     if (!(p.modelo === 'texto' && p.variante === 'c')) { por(p.modelo === 'abertura' ? 'h1' : p.modelo === 'frase' ? 'p' : 'h2', String(c.titulo || '').replace(/\s+/g, ' ')); por('p', c.texto); }
     if (modelo(p.modelo).fluxo) for (const b of l('blocos')) {
       if (b.tipo !== 'imagem' && b.lat) por(b.modo === 'nota' ? 'p' : 'h3', b.lat);
-      if (b.tipo === 'tabela') { const r = [(b.cols || []).map((x) => x.t || ''), ...(b.tab || [])].filter((x) => x.some(cheio)); r.forEach((cels) => out.push({ t: 'tr', cels })); } else if (b.tipo !== 'imagem') por({ item: 'li', numero: 'ol' }[b.tipo] || 'p', b.texto);
+      if (b.tipo === 'caixa') { por('p', cheio(b.texto) && `${b.feito ? '☑' : '☐'} ${cheio(b.texto)}${cheio(b.nota) ? ` (${cheio(b.nota)})` : ''}`); continue; }
+      if (b.tipo === 'tabela') por('h3', b.titulo);
+      if (b.tipo === 'tabela') { const r = [(b.cols || []).map((x) => x.t || ''), ...(b.tab || [])].filter((x) => x.some(cheio)); r.forEach((cels) => out.push({ t: 'tr', cels })); por('p', b.nota); } else if (b.tipo !== 'imagem') por({ item: 'li', numero: 'ol' }[b.tipo] || 'p', b.texto);
     }
     for (const x of l('linhas')) if (cheio(x.texto)) por('p', `${x.rotulo || ''}: ${x.texto}`);
     for (const x of l('numeros')) if (cheio(x.v)) por('p', [x.v, x.nome, x.texto].filter(Boolean).join(' · '));
     for (const k of ['etapas', 'perguntas']) if (p.modelo === k) for (const x of l(k)) { por('h3', x.nome); por('p', x.texto); por('p', x.prazo); }
+    if (p.modelo === 'nucleos') for (const x of rec?.nucleos || []) { por('h3', x.nome); por('p', x.descricao); por('p', endereco(x.link)); }
     if (p.modelo === 'equipe') for (const x of l('equipe')) por('p', [x.nome, x.cargo, x.texto].filter(Boolean).join(', '));
     por('p', c.nota);
   }

@@ -183,18 +183,32 @@ function desenho(p) {
     + p.cx({ c: 1, n: 8, base: 9 }, p.t('nota', 'apoio', 'Nota do desenho, se houver', { cls: 'oda-sec' })) + p.num();
 }
 
+// as colunas de uma tabela: cada uma toma o espaço do seu texto mais longo (larg) e nunca fica menor que a sua maior palavra
+let regua = null;
+export const colunas = (larg, cab, corpo, total) => larg.map((x, j) => {
+  regua ||= document.createElement('canvas').getContext('2d');
+  const maior = (t, fonte, folga = 0) => { regua.font = `${fonte} "Public Sans", Arial, sans-serif`; return Math.max(0, ...String(t || '').replace(/\*\*/g, '').split(/\s+/).map((w) => regua.measureText(w).width + w.length * folga)); };
+  const min = Math.max(maior(String(cab[j] || '').toUpperCase(), '400 14px', 0.56), ...corpo.map((r) => maior(r[j], '700 16px')));
+  return `minmax(${Math.ceil(Math.min(min + 1, (total / larg.length) * 0.85))}px, ${x}fr)`;
+}).join(' ');
 function tabela(p) {
   const g = p.ctx.pagina, cols = g.listas?.cols || LISTAS.cols.itens, todas = g.listas?.tab || LISTAS.tab.itens;
+  const lado = g.variante === 'b', forte = g.forte ?? lado; // ao lado do título, a primeira coluna nasce em negrito
   const cheia = (r) => cols.some((c, j) => String(r[`c${j}`] || '').trim());
   const ls = todas.map((r, i) => ({ r, i })).filter((x) => p.modo !== 'final' || cheia(x.r));
   // cada coluna toma o espaço do seu texto mais longo, dentro de um limite
   const larg = cols.map((c, j) => Math.min(34, Math.max(8, String(c.t || '').length * 1.2, ...todas.map((r) => String(r[`c${j}`] || '').replace(/\*\*/g, '').length))));
-  const cel = (chave, j, estilo, ph, v) => p.t(chave, estilo, ph, { valor: v || '', cls: `${cols[j].dir ? 'oda-dir' : ''}${estilo === 'rotulo' ? ' oda-sec' : ''}`.trim() }) || '<div></div>';
+  const cel = (chave, j, estilo, ph, v) => p.t(chave, estilo, ph, { valor: v || '', cls: `${cols[j].dir ? 'oda-dir' : ''}${estilo === 'rotulo' ? ' oda-sec' : forte && !j ? ' oda-forte' : ''}`.trim() }) || '<div></div>';
   const temCab = p.modo !== 'final' || cols.some((c) => String(c.t || '').trim());
   const h = (temCab ? `<div class="oda-tl oda-tcab">${cols.map((c, j) => cel(`cols.${j}.t`, j, 'rotulo', 'Coluna', c.t)).join('')}</div>` : '')
     + ls.map(({ r, i }, n) => `<div class="oda-tl oda-item${g.total && n === ls.length - 1 ? ' is-total' : ''}${g.total && n === ls.length - 2 ? ' is-antes' : ''}">${cols.map((c, j) => cel(`tab.${i}.c${j}`, j, 'corpo', 'Texto', r[`c${j}`])).join('')}${p.editar && todas.length > 1 ? `<button type="button" class="oda-tirar" data-menos="tab.${i}" aria-label="Tirar a linha" title="Tirar a linha">×</button>` : ''}</div>`).join('');
+  const corpo = (onde) => p.cx({ ...onde, ate: 198, cls: `oda-tabela${ls.length > 12 ? ' is-cheia' : ls.length > 8 ? ' is-media' : ''}` }, h + linhaMais(p, 'tab', '', 'linha')).replace('style="', `style="--cols:${colunas(larg, cols.map((c) => c.t), todas.map((r) => cols.map((_, j) => r[`c${j}`])), (lado ? 183 : 277) * MM - 19 * cols.length)};`);
+  if (lado) {
+    return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 4, topo: 22, ate: 185, cls: 'oda-ao-lado' }, p.t('titulo', 'titulo', 'Título da tabela') + p.t('texto', 'entrada', 'O que a tabela mostra, em duas ou três linhas') + p.t('texto2', 'corpo', 'Regra ou ressalva, se houver'))
+      + corpo({ c: 5, n: 8, topo: 22 }) + p.cx({ c: 1, n: 8, base: 9 }, p.t('nota', 'apoio', 'Fonte ou ressalva, se houver', { cls: 'oda-sec' })) + p.num();
+  }
   return p.topoEsq() + p.topoDir() + p.cx({ c: 1, n: 7, topo: 22 }, p.t('titulo', 'titulo', 'Título da tabela')) + p.cx({ c: 9, n: 4, topo: 23, ate: 54 }, p.t('texto', 'corpo', 'O que a tabela mostra, em uma ou duas linhas'))
-    + p.cx({ l: 10, larg: 277, topo: 56, ate: 198, cls: `oda-tabela${ls.length > 12 ? ' is-cheia' : ls.length > 8 ? ' is-media' : ''}` }, h + linhaMais(p, 'tab', '', 'linha')).replace('style="', `style="--cols:${larg.map((x) => `minmax(0, ${x}fr)`).join(' ')};`)
+    + corpo({ l: 10, larg: 277, topo: 56 })
     + p.cx({ c: 1, n: 8, base: 9 }, p.t('nota', 'apoio', 'Fonte ou ressalva, se houver', { cls: 'oda-sec' })) + p.num();
 }
 
@@ -354,7 +368,7 @@ export const MODELOS = [
   } },
 
   { id: 'desenho', nome: 'Desenho', desenho },
-  { id: 'tabela', nome: 'Tabela', desenho: tabela },
+  { id: 'tabela', nome: 'Tabela', variantes: [{ id: 'a', nome: 'Em cima' }, { id: 'b', nome: 'Ao lado' }], desenho: tabela },
   { id: 'crono', nome: 'Cronograma', desenho: cronograma },
 
   { id: 'contato', nome: 'Contato', desenho: (p) => p.foto('foto1', 0, 0, 162.75, 210.1)

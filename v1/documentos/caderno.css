@@ -34,12 +34,35 @@
 .odc-corpo > .odc-tl { margin-top: 0; }
 .odc-corpo > .odc-tl.is-abre { margin-top: 40px; }
 .odc-corpo > .odc-tl + :not(.odc-tl) { margin-top: 32px; }
+.odc-corpo > .odc-tt { margin-top: 40px; }
+.odc-corpo > .odc-tt + .odc-tl { margin-top: 0; }
+.odc-corpo > .odc-tl + .odc-tn { margin-top: 12px; width: 468px; }
+.odc-corpo > .odc-tn + * { margin-top: 32px; }
 .odc-tl.is-cab { padding: 10px 0; border-bottom-color: var(--texto); align-items: end; }
 .odc-tl.is-antes { border-bottom-color: var(--texto); }
 .odc-tl.is-total { border-bottom: 0; }
 .odc-tl.is-total .oda-corpo { font-weight: 700; }
 
+/* verificação: um fio por item, e a caixa na linha do texto */
+.odc-fil.is-caixa .odc-txt { display: grid; grid-template-columns: 32px minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--contorno); }
+.odc-fil.is-caixa .odc-lat { padding-top: 12px; }
+.odc-corpo > .is-caixa.is-junto { margin-top: 0; }
+.odc-caixa { padding-top: 4px; }
+.odc-caixa svg { display: block; width: 16px; height: 16px; }
+/* trecho pronto: um fundo só para os parágrafos seguidos */
+.odc-fil.is-trecho .odc-txt { padding: 20px 24px; background: color-mix(in srgb, var(--texto) 5%, var(--fundo)); }
+.odc-corpo > .is-trecho.is-junto { margin-top: -4px; }
+.odc-corpo > .is-trecho.is-junto:not(:first-child) .odc-txt { padding-top: 0; }
+.odc-lat > * + .odc-conta { margin-top: 0; }
+
 /* ---- páginas de um modelo só */
+.odc-faixa { position: absolute; left: 0; width: 262px; display: flex; align-items: center; justify-content: center; background: var(--fundo); color: var(--texto); }
+.odc-nucleo { border-top: 1px solid var(--texto); padding-top: 14px; }
+.odc-nucleo > .oda-corpo { margin-top: 8px; }
+.odc-nucleo > .oda-apoio { margin-top: 12px; }
+.odc-nucleo.is-cheio { padding-top: 10px; }
+.odc-nucleo.is-cheio > .oda-corpo { margin-top: 2px; font: var(--doc-apoio); }
+.odc-nucleo.is-cheio > .oda-apoio { margin-top: 4px; }
 .odc-ind { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; padding: 14px 0; border-top: 1px solid var(--contorno); font: var(--doc-subtitulo); font-weight: 400; }
 .odc-ind > :last-child { text-align: right; }
 .odc-ind.is-cheio { padding: 8px 0; font: var(--doc-corpo); }
@@ -58,6 +81,9 @@
 .odc-vai > * + * { margin-top: 24px; }
 
 /* ---- na edição */
+.is-editar .odc-caixa { cursor: pointer; }
+.is-editar .odc-nota:empty:not(:focus) { height: 0; min-height: 0; overflow: hidden; }
+.is-editar .is-caixa:focus-within .odc-nota:empty { height: auto; }
 .is-editar .odc-lat .oda-t[data-c]:empty::before { opacity: 0; }
 .is-editar .odc-fil:is(:hover, :focus-within) .odc-lat .oda-t[data-c]:empty::before, .is-editar .odc-lat .oda-t.is-legenda[data-c]:empty::before { opacity: 1; }
 .odc-etapas > .oda-mais { position: absolute; left: 0; bottom: -30px; }
