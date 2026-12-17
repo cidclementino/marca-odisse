@@ -112,6 +112,28 @@ function linhasDe(no) {
   return linhas.map((l) => ({ ...l, texto: texto.slice(l.ini, l.fim).replace(/\s+/g, ' ') }));
 }
 
+// Sinal que a fonte do PDF não tem (→ ✓ ☐…): sem isto ele sumiria sem aviso. A linha se divide, e o sinal entra como imagem,
+// do jeito que o navegador o mostra. Devolve os pedaços [{ texto, left, falta }] ou null, se a fonte tem tudo.
+const INVISIVEL = /[\s\u00ad\u200b-\u200d\u2011\u2060\ufe0e\ufe0f]/;
+function pedacosDaLinha(pdf, no, l, modo) {
+  const m = pdf.getFont().metadata, tem = (c) => INVISIVEL.test(c) || [...transformar(c, modo)].every((x) => m.characterToGlyph(x.codePointAt(0)));
+  if (!m?.characterToGlyph || [...l.texto].every(tem)) return null;
+  const out = [], r = document.createRange(); let i = l.ini;
+  for (const c of no.nodeValue.slice(l.ini, l.fim)) {
+    const falta = !tem(c), u = out.at(-1);
+    if (u && u.falta === falta) { u.texto += c; u.fim += c.length; } else if (c.trim()) out.push({ texto: c, falta, ini: i, fim: i + c.length });
+    i += c.length;
+  }
+  for (const x of out) { r.setStart(no, x.ini); r.setEnd(no, x.fim); const q = r.getBoundingClientRect(); x.left = q.left; x.larg = q.width; x.texto = x.texto.replace(/\s+/g, ' ').trimEnd(); }
+  return out;
+}
+function sinal(texto, cs, tam, cor, larg, alt, base) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = Math.ceil((larg + 2) * ESCALA_IMG); c.height = Math.ceil(alt * ESCALA_IMG);
+  g.scale(ESCALA_IMG, ESCALA_IMG); g.font = `${cs.fontStyle} ${cs.fontWeight} ${tam}px ${cs.fontFamily}`; g.fillStyle = `rgb(${cor.join()})`; g.fillText(texto, 1, base);
+  return c.toDataURL('image/png');
+}
+
 const transformar = (t, modo) => modo === 'uppercase' ? t.toLocaleUpperCase('pt-BR') : modo === 'lowercase' ? t.toLocaleLowerCase('pt-BR') : t;
 
 async function desenharFolha(pdf, folha, fundoPapel) {
@@ -194,6 +216,14 @@ async function desenharFolha(pdf, folha, fundoPapel) {
       const linhaBase = meioCaixa - (tam * met.caixa) / 2 + tam * met.sobe;
       const opcoes = { baseline: 'alphabetic' };
       if (espaco) opcoes.charSpace = espaco * K;
+      const ps = pedacosDaLinha(pdf, n, l, cs.textTransform);
+      if (ps) {
+        for (const x of ps) {
+          if (x.falta) { const alt = tam * 1.6, acima = tam * 1.2; pdf.addImage(sinal(x.texto, cs, tam, cor, x.larg, alt, acima), 'PNG', X(x.left - 1), Y(linhaBase - acima), Math.ceil((x.larg + 2) * ESCALA_IMG) / ESCALA_IMG * K, Math.ceil(alt * ESCALA_IMG) / ESCALA_IMG * K, undefined, 'FAST'); }
+          else pdf.text(transformar(x.texto, cs.textTransform).replace(/\u2011/g, '-'), X(x.left), Y(linhaBase), opcoes);
+        }
+        continue;
+      }
       // à direita, a linha encosta na borda (os algarismos do PDF não são tabulares como os da tela)
       const direita = cs.textAlign === 'right' || cs.textAlign === 'end';
       if (direita) opcoes.align = 'right';
